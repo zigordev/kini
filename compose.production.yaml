@@ -1,0 +1,13 @@
+services:
+  kini-api:
+    depends_on: !reset []
+    environment:
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=production
+    labels:
+      traefik.http.routers.kini-api.rule: Host(`kini.zigordev.com`) && PathPrefix(`/api`)
+
+  kini-web:
+    environment:
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=production
+    labels:
+      traefik.http.routers.kini-web.rule: Host(`kini.zigordev.com`)

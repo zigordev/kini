@@ -1,0 +1,34 @@
+services:
+  kini-api:
+    build:
+      context: .
+      dockerfile: apps/kini-api/Dockerfile
+    environment:
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+      DATABASE_URL: postgresql://kini_api:local-only@kini-postgres:5432/kini_api
+      AUTH_SECRET: local-only-sign-in-secret-of-the-kini-api
+      AUTH_URL: http://kini.localhost
+      KAFKA_PASSWORD: local-only-kini-api
+    labels:
+      traefik.http.routers.kini-api.rule: Host(`kini.localhost`) && PathPrefix(`/api`)
+
+  kini-api-migrate:
+    environment:
+      DATABASE_URL: postgresql://kini_api:local-only@kini-postgres:5432/kini_api
+      DATABASE_ADMIN_URL: postgresql://postgres:local-only@kini-postgres:5432/postgres
+
+  kini-postgres:
+    environment:
+      POSTGRES_PASSWORD: local-only
+    ports:
+      - 127.0.0.1:5437:5432
+
+  kini-web:
+    build:
+      context: .
+      dockerfile: apps/kini-web/Dockerfile
+    environment:
+      OTEL_RESOURCE_ATTRIBUTES: deployment.environment.name=local
+      APP_URL: http://kini.localhost
+    labels:
+      traefik.http.routers.kini-web.rule: Host(`kini.localhost`)

@@ -1,0 +1,21 @@
+appId: com.zigordev.kini
+---
+- launchApp:
+    clearState: true
+    permissions:
+      notifications: allow
+- extendedWaitUntil:
+    visible:
+      id: start-sign-in|account
+    timeout: 20000
+- runFlow:
+    when:
+      visible:
+        id: account
+    commands:
+      - tapOn:
+          id: account
+      - tapOn:
+          id: sign-out
+      - assertVisible:
+          id: start-sign-in
