@@ -1,0 +1,20 @@
+{
+  "maker": 1,
+  "mark": "50e51549d03c585efcabafffd4c05babb517493c88be68ab06192e9d423e7824",
+  "product": "kini",
+  "tile": "#de1e1a",
+  "ink": "#fdfdfd",
+  "files": {
+    "apps/kini-mobile/assets/logo/icon.png": "2ae3c8f2540b317025083a28987c5b48a4aa157253eb958f3122e0cd6ef7ff70",
+    "apps/kini-mobile/assets/logo/adaptive-icon.png": "d53650f4f47f5e89ca89aae3c0b48849f6ce268c890e1f50f7470038dd7ad95d",
+    "apps/kini-mobile/assets/logo/monochrome-icon.png": "50df694a907d5c3da913abd45e4587b47d878febe166af41760cac57e03dd7f1",
+    "apps/kini-mobile/assets/logo/splash-icon.png": "f3407a6b6120beeb03ad5dce73e6afbc483db952605a91881bf3b81a6e23bfad",
+    "apps/kini-mobile/assets/logo/notification-icon.png": "38c86c249bf986f3f658a3cfc6e89a4becb9a4c70ed23475665991a232ebb267",
+    "apps/kini-mobile/assets/logo/colours.json": "216b9ea70437bf045f5ecb798c4b9203b8d29453534540796a298f5beea7ba81",
+    "apps/kini-web/src/app/icon.svg": "0840bc9619096d93067f951e2bac5a30df6f1e9d851a82769c93f9d9efe75675",
+    "apps/kini-web/src/app/favicon.ico": "5c0638d30e8a0a1f757017c08ca476e95f7c12440f2a67b21b50e02fbfd5f407",
+    "apps/kini-web/src/app/apple-icon.png": "35ac62df930ac8e053a78ca393653a7dc98ada805c178f3372967f23f791714a",
+    "apps/kini-web/src/app/opengraph-image.png": "dbfdd9d8a24791ddaecc05fa85d00c69806b4f20c6ed3ac47d0384da4c7051c4",
+    "apps/kini-web/public/logo/email.png": "aaf712b9fde2515e23ca295dd184f452b7d7344770889dbd5939e6535033a0f7"
+  }
+}

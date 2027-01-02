@@ -1,0 +1,9 @@
+{
+  "$schema": "https://inlang.com/schema/project-settings",
+  "baseLocale": "es",
+  "locales": ["es", "en"],
+  "modules": ["./node_modules/@inlang/plugin-next-intl/dist/index.js"],
+  "plugin.inlang.nextIntl": {
+    "pathPattern": "./messages/{locale}.json"
+  }
+}

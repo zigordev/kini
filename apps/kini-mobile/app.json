@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Kini",
+    "slug": "kini",
+    "scheme": "kini",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "com.zigordev.kini",
+      "supportsTablet": true,
+      "infoPlist": {
+        "CFBundleLocalizations": ["es", "en"]
+      }
+    },
+    "android": {
+      "package": "com.zigordev.kini"
+    },
+    "plugins": [
+      "expo-router",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": false
+        }
+      ],
+      "./plugins/allow-local-http.cjs",
+      "expo-notifications",
+      "expo-splash-screen",
+      "./plugins/google-services.cjs"
+    ]
+  }
+}
