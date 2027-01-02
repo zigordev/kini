@@ -28,38 +28,30 @@ describe('openapi-typescript', () => {
   });
 });
 
+const ada = {
+  id: '01938c2e-0000-7000-8000-000000000001',
+  name: 'Ada Lovelace',
+  email: 'ada@example.com',
+  emailVerified: true,
+};
+
 describe('createKiniApiClient', () => {
-  it('sends the key as a bearer token, to the address it is given', async () => {
-    const seen: Request[] = [];
-    const client = createKiniApiClient({
-      baseUrl: 'http://api.test',
-      key: 'a-key',
-      fetch: async (request) => {
-        seen.push(request as Request);
-        return Response.json({ message: 'Hello from kini-api' });
-      },
-    });
-
-    const { data } = await client.GET('/api/v1/hello');
-
-    expect(data).toEqual({ message: 'Hello from kini-api' });
-    expect(seen[0]?.url).toBe('http://api.test/api/v1/hello');
-    expect(seen[0]?.headers.get('authorization')).toBe('Bearer a-key');
-  });
-
-  it('sends no credentials when it has no key', async () => {
+  it('asks the address it is given, and sends no credentials of its own', async () => {
     const seen: Request[] = [];
     const client = createKiniApiClient({
       baseUrl: 'http://api.test',
       fetch: async (request) => {
         seen.push(request as Request);
-        return Response.json({ message: 'hello' });
+        return Response.json(ada);
       },
     });
 
-    await client.GET('/api/v1/hello');
+    const { data } = await client.GET('/api/v1/me');
 
+    expect(data).toEqual(ada);
+    expect(seen[0]?.url).toBe('http://api.test/api/v1/me');
     expect(seen[0]?.headers.has('authorization')).toBe(false);
+    expect(seen[0]?.headers.has('cookie')).toBe(false);
   });
 
   it('sends the headers it is given, such as the cookie of the person a page is for', async () => {
@@ -69,11 +61,11 @@ describe('createKiniApiClient', () => {
       headers: { cookie: 'kini.session_token=abc' },
       fetch: async (request) => {
         seen.push(request as Request);
-        return Response.json({ message: 'hello' });
+        return Response.json(ada);
       },
     });
 
-    await client.GET('/api/v1/hello');
+    await client.GET('/api/v1/me');
 
     expect(seen[0]?.headers.get('cookie')).toBe('kini.session_token=abc');
   });

@@ -34,8 +34,8 @@ describe('the search for a form that does neither', () => {
   });
 
   it('takes an address as the action for a form that forgot its method', () => {
-    expect(saysHowItIsSent('<form action="/notes">')).toBe(false);
-    expect(saysHowItIsSent('<form method="get" action="/notes">')).toBe(true);
+    expect(saysHowItIsSent('<form action="/el-rondo">')).toBe(false);
+    expect(saysHowItIsSent('<form method="get" action="/el-rondo">')).toBe(true);
     expect(saysHowItIsSent('<form action={keep} onSubmit={send}>')).toBe(true);
   });
 });

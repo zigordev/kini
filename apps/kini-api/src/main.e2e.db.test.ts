@@ -18,7 +18,11 @@ interface ExportedSpan {
 
 interface ExportedMetric {
   readonly name: string;
-  readonly sum?: { readonly dataPoints: readonly { readonly asDouble?: number }[] };
+}
+
+interface Ask {
+  readonly path: string;
+  readonly body?: Readonly<Record<string, string>>;
 }
 
 interface Run {
@@ -28,6 +32,8 @@ interface Run {
   readonly answers: readonly { readonly status: number; readonly body: unknown }[];
 }
 
+const site = 'http://kini.localhost';
+const health: Ask = { path: '/health' };
 const folder = fileURLToPath(new URL('..', import.meta.url));
 const database = useTestDatabase();
 let receiver: Server;
@@ -62,7 +68,18 @@ async function freePort(): Promise<number> {
   return port;
 }
 
-async function run(env: Record<string, string>, paths: readonly string[]): Promise<Run> {
+async function send(port: number, { path, body }: Ask): Promise<Response> {
+  const url = `http://127.0.0.1:${port}${path}`;
+  return body === undefined
+    ? fetch(url)
+    : fetch(url, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', origin: site },
+        body: JSON.stringify(body),
+      });
+}
+
+async function run(env: Record<string, string>, asks: readonly Ask[]): Promise<Run> {
   const port = await freePort();
   const child = spawn(process.execPath, ['--import', '@zigordev/otel/register', 'src/main.ts'], {
     cwd: folder,
@@ -94,8 +111,8 @@ async function run(env: Record<string, string>, paths: readonly string[]): Promi
   });
   const answers: { status: number; body: unknown }[] = [];
   if (await started) {
-    for (const path of paths) {
-      const response = await fetch(`http://127.0.0.1:${port}${path}`);
+    for (const ask of asks) {
+      const response = await send(port, ask);
       answers.push({ status: response.status, body: (await response.json()) as unknown });
     }
     child.kill('SIGTERM');
@@ -129,14 +146,12 @@ function metrics(): ExportedMetric[] {
 describe('the API as a process', () => {
   it('starts, answers with its version, and stops cleanly on a SIGTERM', async () => {
     const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api', OTEL_SERVICE_VERSION: '1f3a9c2' }, [
-      '/api/v1/hello',
-      '/health',
+      health,
     ]);
 
     expect(outcome.stderr).toBe('');
     expect(outcome.code).toBe(0);
     expect(outcome.answers).toEqual([
-      { status: 200, body: { message: 'Hello from kini-api' } },
       {
         status: 200,
         body: {
@@ -149,10 +164,9 @@ describe('the API as a process', () => {
     ]);
   }, 30_000);
 
-  it('writes its life and its greeting as JSON lines, with the trace of the request', async () => {
+  it('writes its life as JSON lines, and sends no trace for its health route', async () => {
     const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api', OTEL_SERVICE_VERSION: '1f3a9c2' }, [
-      '/api/v1/hello',
-      '/health',
+      health,
     ]);
 
     const written = lines(outcome.stdout);
@@ -160,26 +174,53 @@ describe('the API as a process', () => {
       expect(line).toMatchObject({ service: 'kini-api', release: '1f3a9c2', level: 'info' });
     }
     expect(written[0]?.message).toMatch(/^Server listening at http:/);
-    const events = written.filter((line) => line.event !== undefined);
-    expect(events.map((line) => line.event)).toEqual([
+    expect(written.filter((line) => line.event !== undefined).map((line) => line.event)).toEqual([
       'service.started',
-      'greeting.sent',
       'service.stopping',
     ]);
-    expect(events[1]?.traceId).toMatch(/^[0-9a-f]{32}$/);
-    expect(events[1]?.traceId).toBe(spans()[0]?.traceId);
+    expect(spans()).toEqual([]);
+  }, 30_000);
+
+  it('writes the trace of a request into the lines of that request, and signs up without Kafka', async () => {
+    const outcome = await run(
+      {
+        OTEL_SERVICE_NAME: 'kini-api',
+        AUTH_SECRET: 'a-test-secret-that-is-long-enough-for-better-auth',
+        AUTH_URL: site,
+        KAFKA_BROKERS: `127.0.0.1:${await freePort()}`,
+        KAFKA_USERNAME: 'kini-api',
+        KAFKA_PASSWORD: 'nobody-listens-there',
+      },
+      [
+        {
+          path: '/api/auth/sign-up/email',
+          body: {
+            name: 'Ada Lovelace',
+            email: 'ada@example.com',
+            password: 'correct horse battery staple',
+          },
+        },
+      ]
+    );
+
+    const requested = lines(outcome.stdout).filter((line) => line.event === 'email.requested');
+    const asked = spans().filter((span) => span.name === 'POST /api/auth/*');
+    expect(outcome.answers.map((answer) => answer.status)).toEqual([200]);
+    expect(requested.map((line) => line.traceId)).toEqual([
+      expect.stringMatching(/^[0-9a-f]{32}$/),
+    ]);
+    expect(asked.map((span) => span.traceId)).toEqual(requested.map((line) => line.traceId));
   }, 30_000);
 
   it('sends one span per request, named by its route, and its numbers', async () => {
-    await run({ OTEL_SERVICE_NAME: 'kini-api' }, ['/api/v1/hello', '/health']);
+    const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api' }, [{ path: '/api/v1/me' }, health]);
 
-    expect(spans().map((span) => span.name)).toEqual(['GET /api/v1/hello']);
+    expect(outcome.answers.map((answer) => answer.status)).toEqual([401, 200]);
+    expect(spans().map((span) => span.name)).toEqual(['GET /api/v1/me']);
     expect(spans()[0]?.attributes).toContainEqual({
       key: 'http.route',
-      value: { stringValue: '/api/v1/hello' },
+      value: { stringValue: '/api/v1/me' },
     });
-    const greetings = metrics().find((metric) => metric.name === 'kini.greetings');
-    expect(greetings?.sum?.dataPoints.map((point) => point.asDouble)).toEqual([1]);
     expect(metrics().map((metric) => metric.name)).toContain('http.server.request.duration');
   }, 30_000);
 

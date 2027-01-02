@@ -1,7 +1,7 @@
 'use client';
 
 import { useTranslations } from 'next-intl';
-import { noteLength, passwordLength } from './forms.ts';
+import { passwordLength } from './forms.ts';
 
 export type FieldErrorText = (message: string | undefined) => string | undefined;
 
@@ -19,10 +19,6 @@ export function useFieldError(): FieldErrorText {
         return t('tooShort', { min: passwordLength.shortest });
       case 'password-too-long':
         return t('tooLong', { max: passwordLength.longest });
-      case 'title-too-long':
-        return t('tooLong', { max: noteLength.title });
-      case 'body-too-long':
-        return t('tooLong', { max: noteLength.body });
       default:
         return t('invalid');
     }

@@ -11,8 +11,6 @@ const messages = [
   'email',
   'password-too-short',
   'password-too-long',
-  'title-too-long',
-  'body-too-long',
   'something-else',
 ];
 
@@ -37,8 +35,6 @@ describe('the words for a field that fails', () => {
       t('fields.email'),
       t('fields.tooShort', { min: 15 }),
       t('fields.tooLong', { max: 128 }),
-      t('fields.tooLong', { max: 200 }),
-      t('fields.tooLong', { max: 10_000 }),
       t('fields.invalid'),
     ]);
   });

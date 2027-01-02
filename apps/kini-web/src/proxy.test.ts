@@ -33,11 +33,11 @@ describe('the proxy', () => {
   });
 
   it('serves the first language at the address without one, and leaves an address in the other as it is', () => {
-    const first = proxy(new NextRequest('http://kini.localhost/notes?status=open'));
-    const other = proxy(new NextRequest(`http://kini.localhost/${otherLocale}/notes`));
+    const first = proxy(new NextRequest('http://kini.localhost/el-rondo?round=31'));
+    const other = proxy(new NextRequest(`http://kini.localhost/${otherLocale}/el-rondo`));
 
     expect(first.headers.get('x-middleware-rewrite')).toBe(
-      `http://kini.localhost/${defaultLocale}/notes?status=open`
+      `http://kini.localhost/${defaultLocale}/el-rondo?round=31`
     );
     expect(first.headers.get('x-middleware-request-x-next-intl-locale')).toBe(defaultLocale);
     expect(other.headers.get('x-middleware-rewrite')).toBeNull();
@@ -48,10 +48,10 @@ describe('the proxy', () => {
   });
 
   it('sends an address with the prefix of the first language to the one without, and keeps no cookie', () => {
-    const response = proxy(new NextRequest(`http://kini.localhost/${defaultLocale}/notes`));
+    const response = proxy(new NextRequest(`http://kini.localhost/${defaultLocale}/el-rondo`));
 
     expect(response.status).toBe(307);
-    expect(response.headers.get('location')).toBe('http://kini.localhost/notes');
+    expect(response.headers.get('location')).toBe('http://kini.localhost/el-rondo');
     expect(response.headers.get('set-cookie')).toBeNull();
   });
 
@@ -70,13 +70,13 @@ describe('the proxy', () => {
   });
 
   it('names the page in every language, with the first as the default, for search engines', () => {
-    const response = proxy(new NextRequest(`http://kini.localhost/${otherLocale}/notes`));
+    const response = proxy(new NextRequest(`http://kini.localhost/${otherLocale}/el-rondo`));
 
     expect(response.headers.get('link')).toBe(
       [
-        `<http://kini.localhost/notes>; rel="alternate"; hreflang="${defaultLocale}"`,
-        `<http://kini.localhost/${otherLocale}/notes>; rel="alternate"; hreflang="${otherLocale}"`,
-        '<http://kini.localhost/notes>; rel="alternate"; hreflang="x-default"',
+        `<http://kini.localhost/el-rondo>; rel="alternate"; hreflang="${defaultLocale}"`,
+        `<http://kini.localhost/${otherLocale}/el-rondo>; rel="alternate"; hreflang="${otherLocale}"`,
+        '<http://kini.localhost/el-rondo>; rel="alternate"; hreflang="x-default"',
       ].join(', ')
     );
   });
@@ -91,7 +91,7 @@ describe('the proxy', () => {
 
     expect(covered('/')).toBe(true);
     expect(covered('/sign-in')).toBe(true);
-    expect(covered('/notes/icon.svg-ideas')).toBe(true);
+    expect(covered('/el-rondo/icon.svg-ideas')).toBe(true);
     expect(covered('/api/auth/get-session')).toBe(false);
     expect(covered('/_next/static/chunks/a.js')).toBe(false);
     expect(covered('/health')).toBe(false);

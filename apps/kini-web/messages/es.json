@@ -11,12 +11,6 @@
     "en": "English",
     "es": "Español"
   },
-  "nav": {
-    "label": "Principal",
-    "notes": "Notas",
-    "account": "Cuenta",
-    "breadcrumbs": "Ruta de navegación"
-  },
   "accountMenu": {
     "label": "Tu cuenta, {name}",
     "appearance": "Apariencia",
@@ -26,21 +20,23 @@
     "settings": "Ajustes de la cuenta"
   },
   "front": {
-    "label": "Para todo lo que no puedes olvidar",
-    "title": "Apúntalo y encuéntralo.",
-    "description": "Todas tus notas en una lista. Búscalas, márcalas como hechas y ve cada cambio al momento en todos tus dispositivos.",
+    "label": "Para peñas y grupos de amigos",
+    "title": "La quiniela, en peña.",
+    "description": "Cada uno pone los partidos que le tocan esta jornada. Kini los junta en un boleto, lo revisa con los resultados y lleva la clasificación de la temporada.",
     "signUp": "Crear una cuenta",
     "signIn": "Entrar",
-    "writeTitle": "Apúntalo",
-    "writeText": "Basta con un título. Añade los detalles cuando los tengas.",
-    "findTitle": "Encuéntralo",
-    "findText": "Busca en los títulos o muestra solo lo que sigue abierto.",
-    "liveTitle": "Igual en todas partes",
-    "liveText": "Un cambio en el móvil se ve al momento en el ordenador.",
-    "pictureLabel": "Una lista de notas, como ejemplo",
-    "pictureTrain": "Reservar el tren a Bilbao",
-    "pictureCoffee": "Comprar café",
-    "pictureDentist": "Llamar al dentista"
+    "matchesTitle": "Partidos para todos",
+    "matchesText": "Cada uno tiene dos o tres partidos por jornada y los dueños rotan, así que los difíciles se reparten.",
+    "ticketTitle": "Un boleto, dentro del presupuesto",
+    "ticketText": "Kini mantiene los dobles y triples dentro del límite de la peña, y enseña las apuestas y el precio.",
+    "seasonTitle": "Resultados y temporada",
+    "seasonText": "Un admin escribe los resultados. Kini revisa el boleto y muestra a quién le salen mejor sus partidos en la temporada.",
+    "noBets": "Kini no vende nada ni acepta apuestas: la peña juega su boleto donde siempre.",
+    "pictureLabel": "Una jornada de una peña en Kini, como ejemplo",
+    "pictureRound": "Jornada {number}",
+    "pictureSet": "Partidos puestos",
+    "pictureSetOf": "{set} de {all}",
+    "pictureBets": "Apuestas por ahora"
   },
   "problems": {
     "wrongCredentials": "El correo o la contraseña no son correctos.",
@@ -129,23 +125,16 @@
     "deleteFailed": "La petición ha fallado."
   },
   "phone": {
-    "pictureBooks": "Devolver los libros",
-    "picturePlants": "Regar las plantas",
     "signUpSent": "Revisa tu bandeja de entrada: un enlace confirma tu dirección. Después vuelve aquí y entra."
   },
   "push": {
     "title": "Notificaciones",
-    "channel": "Notas",
+    "channel": "Jornadas",
     "turnOn": "Activar las notificaciones",
     "on": "Las notificaciones están activadas en este teléfono.",
     "denied": "Las notificaciones están desactivadas en los ajustes de este teléfono.",
     "unavailable": "Esta versión de la app no puede recibir notificaciones.",
-    "failed": "No se pudieron activar las notificaciones. Inténtalo de nuevo.",
-    "test": "Enviar una notificación de prueba",
-    "testSent": "Enviada. Llega a cada uno de tus teléfonos en unos segundos.",
-    "testWait": "Espera un minuto antes de la próxima prueba.",
-    "testNone": "Este teléfono ya no recibe notificaciones. Vuelve a activarlas.",
-    "testFailed": "No se pudo enviar la prueba. Inténtalo de nuevo."
+    "failed": "No se pudieron activar las notificaciones. Inténtalo de nuevo."
   },
   "fields": {
     "required": "Rellena este campo.",
@@ -163,38 +152,5 @@
     "title": "Algo ha fallado",
     "text": "La página no se ha podido cargar. Vuelve a intentarlo en un momento.",
     "retry": "Volver a intentarlo"
-  },
-  "notes": {
-    "title": "Tus notas",
-    "new": "Nueva nota",
-    "searchLabel": "Buscar en los títulos",
-    "search": "Buscar",
-    "filterLabel": "Mostrar",
-    "allNotes": "Todas",
-    "openNotes": "Abiertas",
-    "doneNotes": "Hechas",
-    "countAll": "Todas las notas",
-    "countOpen": "Abiertas",
-    "countDone": "Hechas",
-    "open": "Abierta",
-    "done": "Hecha",
-    "markDone": "Hecha",
-    "emptyTitle": "Aún no tienes notas",
-    "emptyText": "Escribe la primera.",
-    "noMatch": "Ninguna nota coincide",
-    "noMatchText": "Prueba otra búsqueda o muestra todas las notas.",
-    "more": "Ver más",
-    "loadFailed": "Las notas no se han podido cargar. Vuelve a intentarlo en un momento.",
-    "newTitle": "Nueva nota",
-    "titleLabel": "Título",
-    "bodyLabel": "Texto",
-    "save": "Guardar la nota",
-    "saved": "Nota guardada.",
-    "saveFailed": "La nota no se ha guardado. Vuelve a intentarlo.",
-    "delete": "Borrar la nota",
-    "deleteQuestion": "¿Borrar esta nota para siempre?",
-    "deleteForGood": "Borrarla",
-    "keep": "Conservarla",
-    "deleteFailed": "La nota no se ha borrado. Vuelve a intentarlo."
   }
 }

@@ -25,7 +25,7 @@ afterEach(() => {
 });
 
 const t = textsIn(defaultLocale);
-const totpURI = 'otpauth://totp/Notes:ada?secret=ABC';
+const totpURI = 'otpauth://totp/Kini:ada?secret=ABC';
 
 describe('the account actions', () => {
   it('asks for the name of the device before it adds a passkey', async () => {

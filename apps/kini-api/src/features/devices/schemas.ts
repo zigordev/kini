@@ -18,8 +18,4 @@ export const registerDeviceBody = z.strictObject({
   platform: z.enum(devicePlatforms),
 });
 
-export const testPushSchema = z.object({
-  devices: z.int().min(1).describe('How many phones the test goes to'),
-});
-
 export type RegisterDevice = z.output<typeof registerDeviceBody>;

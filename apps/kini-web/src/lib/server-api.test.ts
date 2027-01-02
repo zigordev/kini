@@ -1,7 +1,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { notesApi } from './notes-api.ts';
+import { serverApi } from './server-api.ts';
 
 const visit = vi.hoisted(() => ({ headers: new Headers() }));
 
@@ -20,7 +20,7 @@ beforeEach(async () => {
   server = createServer(({ headers }, response) => {
     seen.push(headers);
     response.writeHead(200, { 'content-type': 'application/json' });
-    response.end(JSON.stringify({ open: 1, done: 0 }));
+    response.end(JSON.stringify({ name: 'Ada Lovelace' }));
   });
   await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
 });
@@ -29,7 +29,7 @@ afterEach(async () => {
   await new Promise((resolve) => server.close(resolve));
 });
 
-describe('notesApi', () => {
+describe('serverApi', () => {
   it('asks the API as the visitor: with their cookie, and under the address they came from', async () => {
     visit.headers = new Headers({
       cookie: 'kini.session_token=abc',
@@ -38,9 +38,9 @@ describe('notesApi', () => {
       'user-agent': 'a browser',
     });
 
-    const { data } = await (await notesApi()).GET('/api/v1/notes/counts');
+    const { data } = await (await serverApi()).GET('/api/v1/me');
 
-    expect(data).toEqual({ open: 1, done: 0 });
+    expect(data).toEqual({ name: 'Ada Lovelace' });
     expect(seen).toEqual([
       expect.objectContaining({
         cookie: 'kini.session_token=abc',
@@ -54,7 +54,7 @@ describe('notesApi', () => {
   it('sends nothing that the visitor did not send', async () => {
     visit.headers = new Headers();
 
-    await (await notesApi()).GET('/api/v1/notes/counts');
+    await (await serverApi()).GET('/api/v1/me');
 
     for (const name of ['cookie', 'cf-connecting-ip', 'x-forwarded-for']) {
       expect(seen[0]).not.toHaveProperty(name);

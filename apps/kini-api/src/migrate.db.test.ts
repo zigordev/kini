@@ -33,15 +33,26 @@ describe('the migrate job', () => {
 
     expect(code).toBe(0);
     expect(logs.find('migration.finished')).toEqual([
-      expect.objectContaining({ applied: 6, total: 6 }),
+      expect.objectContaining({ applied: 7, total: 7 }),
     ]);
     const client = new pg.Client({ connectionString: address(name, password, name) });
     await client.connect();
-    const { rows } = await client.query(
-      'SELECT (SELECT count(*)::int FROM notes) AS notes, (SELECT count(*)::int FROM devices) AS devices'
+    const { rows } = await client.query<{ tablename: string }>(
+      "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
     );
     await client.end();
-    expect(rows).toEqual([{ notes: 0, devices: 0 }]);
+    expect(rows.map((row) => row.tablename)).toEqual([
+      'accounts',
+      'devices',
+      'events_handled',
+      'events_outbox',
+      'passkeys',
+      'rate_limits',
+      'sessions',
+      'two_factors',
+      'users',
+      'verifications',
+    ]);
   });
 
   it('ends with code 1 when it cannot reach the database, and says so', async () => {

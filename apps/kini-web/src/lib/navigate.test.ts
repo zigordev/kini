@@ -16,9 +16,9 @@ describe('go', () => {
     const assign = vi.fn();
     vi.stubGlobal('window', { location: { assign } });
 
-    go('/notes');
+    go('/el-rondo');
 
-    expect(assign).toHaveBeenCalledWith('/notes');
+    expect(assign).toHaveBeenCalledWith('/el-rondo');
   });
 
   it("loads it in the page's language", () => {
@@ -36,10 +36,10 @@ describe('localized', () => {
   it("puts the page's language in front of a path, and leaves the first language without one", () => {
     onAPageIn(otherLocale);
     expect(localized('/')).toBe(`/${otherLocale}`);
-    expect(localized('/sign-in?next=%2Fnotes')).toBe(`/${otherLocale}/sign-in?next=%2Fnotes`);
+    expect(localized('/sign-in?next=%2Fel-rondo')).toBe(`/${otherLocale}/sign-in?next=%2Fel-rondo`);
 
     onAPageIn(defaultLocale);
-    expect(localized('/notes')).toBe('/notes');
+    expect(localized('/el-rondo')).toBe('/el-rondo');
   });
 });
 

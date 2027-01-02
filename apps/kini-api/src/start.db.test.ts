@@ -61,11 +61,10 @@ describe('start', () => {
     const server = await startOne();
     const base = `http://127.0.0.1:${server.config.PORT}`;
 
-    const hello = await fetch(`${base}/api/v1/hello`);
     const health = await fetch(`${base}/health`);
 
-    expect(await hello.json()).toEqual({ message: 'Hello from kini-api' });
     expect(health.status).toBe(200);
+    expect(await health.json()).toMatchObject({ status: 'ok', service: 'kini-api' });
   });
 
   it('writes service.started with its port once it listens', async () => {

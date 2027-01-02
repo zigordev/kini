@@ -8,6 +8,7 @@ The decisions that shape the whole platform are not here. They are recorded once
 
 To add one, use the `write-decision-record` skill, or copy [its template](../../.claude/skills/write-decision-record/template.md) to `NNNN-short-title.md` with the next free number, and add a row here in the same pull request.
 
-| #                                                     | Decision                              | Date       | Status   |
-| ----------------------------------------------------- | ------------------------------------- | ---------- | -------- |
-| [0001](0001-kini-starts-from-the-product-template.md) | Kini starts from the product template | 2027-01-01 | accepted |
+| #                                                                     | Decision                                                | Date       | Status                              |
+| --------------------------------------------------------------------- | ------------------------------------------------------- | ---------- | ----------------------------------- |
+| [0001](0001-kini-starts-from-the-product-template.md)                 | Kini starts from the product template                   | 2027-01-01 | accepted, partly superseded by 0002 |
+| [0002](0002-the-templates-examples-go-before-kinis-own-pages-come.md) | The template's examples go before Kini's own pages come | 2027-01-02 | accepted                            |

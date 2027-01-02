@@ -6,15 +6,13 @@ appId: com.zigordev.kini
       notifications: allow
 - extendedWaitUntil:
     visible:
-      id: start-sign-in|account
+      id: start-sign-in|sign-out
     timeout: 20000
 - runFlow:
     when:
       visible:
-        id: account
+        id: sign-out
     commands:
-      - tapOn:
-          id: account
       - tapOn:
           id: sign-out
       - assertVisible:

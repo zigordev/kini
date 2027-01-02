@@ -14,8 +14,6 @@ const pages = [
     () => import('./(sign-in)/forgot-password/page.tsx'),
   ],
   ['/reset-password', 'resetPassword.title', () => import('./(sign-in)/reset-password/page.tsx')],
-  ['/notes', 'notes.title', () => import('./(app)/notes/page.tsx')],
-  ['/notes/new', 'notes.newTitle', () => import('./(app)/notes/new/page.tsx')],
   ['/account', 'account.title', () => import('./(app)/account/page.tsx')],
   ['a missing page', 'notFound.title', () => import('./(app)/not-found.tsx')],
 ] as const;
@@ -26,7 +24,7 @@ const cases = pages.flatMap(([page, key, load]) =>
 
 describe('the title of a page', () => {
   it('names the page first, and then the product', async () => {
-    expect(await pageMetadata('Your notes')).toEqual({ title: 'Your notes — Kini' });
+    expect(await pageMetadata('Your account')).toEqual({ title: 'Your account — Kini' });
   });
 
   it.each(cases)('says what $page is, in $locale', async ({ key, load, locale }) => {

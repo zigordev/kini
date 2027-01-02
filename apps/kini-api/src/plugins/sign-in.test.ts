@@ -2,20 +2,11 @@ import type { AuthEmail } from '@zigordev/auth';
 import type { Database } from '@zigordev/events';
 import { createLogger } from '@zigordev/otel';
 import { captureLogs } from '@zigordev/test/app';
-import type { FastifyRequest } from 'fastify';
 import { describe, expect, it } from 'vitest';
 import { firstLanguage } from '../product.ts';
 import { requestIdOf } from './emails.ts';
-import {
-  anyOf,
-  authEmailRequest,
-  emailOf,
-  languageFrom,
-  languageOf,
-  sendAuthEmails,
-} from './sign-in.ts';
+import { authEmailRequest, emailOf, languageOf, sendAuthEmails } from './sign-in.ts';
 
-const request = {} as FastifyRequest;
 const product = { name: 'kini', displayName: 'Kini', site: 'http://kini.localhost' };
 
 function message(kind: AuthEmail['kind'], language?: string): AuthEmail {
@@ -33,27 +24,6 @@ function message(kind: AuthEmail['kind'], language?: string): AuthEmail {
     : { kind, ...base, url: 'http://kini.localhost/api/auth/link?token=abc' };
 }
 
-describe('anyOf', () => {
-  it('takes the first way that knows the request, and nobody when none does', async () => {
-    const key = { id: 'reader', scopes: ['notes:read'] };
-    const session = { id: 'ada', scopes: [] };
-
-    expect(
-      await anyOf(
-        () => undefined,
-        () => session
-      )(request)
-    ).toBe(session);
-    expect(
-      await anyOf(
-        async () => key,
-        () => session
-      )(request)
-    ).toBe(key);
-    expect(await anyOf(() => undefined)(request)).toBeUndefined();
-  });
-});
-
 describe('languageOf', () => {
   it('picks the first language the browser asks for that the emails speak', () => {
     const asking = (header: string) =>
@@ -61,6 +31,7 @@ describe('languageOf', () => {
 
     expect(languageOf(asking('es-ES,es;q=0.9,en;q=0.8'))).toBe('es');
     expect(languageOf(asking('fr-FR, en-GB;q=0.7'))).toBe('en');
+    expect(languageOf(asking('pt-BR,es;q=0.5'))).toBe('es');
   });
 
   it("writes in the product's first language when the browser asks for neither", () => {
@@ -70,15 +41,6 @@ describe('languageOf', () => {
 
     expect(languageOf(asking)).toBe(firstLanguage);
     expect(languageOf(undefined)).toBe(firstLanguage);
-  });
-});
-
-describe('languageFrom', () => {
-  it('reads an Accept-Language header as a Fastify request carries it', () => {
-    expect(languageFrom('es')).toBe('es');
-    expect(languageFrom('pt-BR,es;q=0.5')).toBe('es');
-    expect(languageFrom(undefined)).toBe(firstLanguage);
-    expect(languageFrom(null)).toBe(firstLanguage);
   });
 });
 

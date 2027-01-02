@@ -27,22 +27,22 @@ On the host, the deploy reads `compose.yaml`, `compose.production.yaml` and `.en
 
 The list is in order. Each pull request that brings a step writes its date in the last column.
 
-| Step | What                                                                                                                                                                                                                                                               | Who                                                                                                          | Done       |
-| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ | ---------- |
-| 1    | Each value of `.env.production.example` in AWS Parameter Store, and the repo secret `AWS_ACCOUNT_ID`, with the commands [below](#what-the-owner-stores)                                                                                                            | The owner, at the Mac                                                                                        | 2027-01-02 |
-| 2    | One change in `platform`: the repo's settings with `check` required, the Kafka user `kini-api` with its topics, and the address, as platform's [A new product](https://github.com/zigordev/platform/blob/main/docs/cloud-first-deploy.md#a-new-product) says       | A session in `platform`. The owner approves its plan                                                         | 2027-01-02 |
-| 3    | The entry of `kini-api` in the `producers.json` of the notifications service, once step 2 is deployed: the service stops while a topic it should read is missing                                                                                                   | A session in `notifications`                                                                                 | Not yet    |
-| 4    | Both images public, after the first merge publishes them. GitHub usually makes them so, because the repo is public                                                                                                                                                 | A session looks. The owner changes a private one                                                             | Not yet    |
-| 5    | The update bot at work: the issue "Dependency Dashboard" exists in this repo. Without it, the owner starts its first run by hand, as toolkit's page [Dependency updates](https://github.com/zigordev/toolkit/blob/main/docs/handbook/dependency-updates.md) says   | A session looks. The owner starts the run                                                                    | Not yet    |
-| 6    | The examples gone, once the product's own pages exist: the words and the picture of [the front page](../README.md#the-front-page), the notes, the greeting with its flag, and the test push. Dropping their tables needs the owner's label `destructive-migration` | A pull request here                                                                                          | Not yet    |
-| 7    | [Sign-in](#sign-in-in-production) switched on, or taken out                                                                                                                                                                                                        | The owner decides. A pull request here                                                                       | Not yet    |
-| 8    | Kini's place on the host, in a change of its own in `platform`: the deploy target `kini` with its share of the memory. On 2027-01-01 the host had no room for it, and the owner chose to give it one shortly before the Deploy job comes                           | The owner chooses between a bigger host and smaller limits, and approves the plan of a session in `platform` | Not yet    |
-| 9    | [The Deploy job](#the-deploy-job), when the product may be seen. Its merge is the first deploy                                                                                                                                                                     | A pull request here, which the owner lets through                                                            | Not yet    |
-| 10   | The outside check that wakes the owner when the product is down: `"live": true` with `"answeredBy": "kini-web"` in platform's `infra/products.json`                                                                                                                | A session in `platform`. The owner approves its plan                                                         | Not yet    |
+| Step | What                                                                                                                                                                                                                                                                                                    | Who                                                                                                          | Done       |
+| ---- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ | ---------- |
+| 1    | Each value of `.env.production.example` in AWS Parameter Store, and the repo secret `AWS_ACCOUNT_ID`, with the commands [below](#what-the-owner-stores)                                                                                                                                                 | The owner, at the Mac                                                                                        | 2027-01-02 |
+| 2    | One change in `platform`: the repo's settings with `check` required, the Kafka user `kini-api` with its topics, and the address, as platform's [A new product](https://github.com/zigordev/platform/blob/main/docs/cloud-first-deploy.md#a-new-product) says                                            | A session in `platform`. The owner approves its plan                                                         | 2027-01-02 |
+| 3    | The entry of `kini-api` in the `producers.json` of the notifications service, once step 2 is deployed: the service stops while a topic it should read is missing                                                                                                                                        | A session in `notifications`                                                                                 | 2027-01-02 |
+| 4    | Both images public, after the first merge publishes them. GitHub usually makes them so, because the repo is public                                                                                                                                                                                      | A session looks. The owner changes a private one                                                             | 2027-01-02 |
+| 5    | The update bot at work: the issue "Dependency Dashboard" exists in this repo. Without it, the owner starts its first run by hand, as toolkit's page [Dependency updates](https://github.com/zigordev/toolkit/blob/main/docs/handbook/dependency-updates.md) says                                        | A session looks. The owner starts the run                                                                    | 2027-01-02 |
+| 6    | The examples gone, before the product's own pages come: the words and the picture of [the front page](../README.md#the-front-page), the notes, the greeting with its flag, the API keys, the live updates and the test push. Dropping the table `notes` needs the owner's label `destructive-migration` | A pull request here                                                                                          | 2027-01-02 |
+| 7    | [Sign-in](#sign-in-in-production) switched on, or taken out                                                                                                                                                                                                                                             | The owner decides. A pull request here                                                                       | Not yet    |
+| 8    | Kini's place on the host, in a change of its own in `platform`: the deploy target `kini` with its share of the memory. On 2027-01-01 the host had no room for it, and the owner chose to give it one shortly before the Deploy job comes                                                                | The owner chooses between a bigger host and smaller limits, and approves the plan of a session in `platform` | Not yet    |
+| 9    | [The Deploy job](#the-deploy-job), when the product may be seen. Its merge is the first deploy                                                                                                                                                                                                          | A pull request here, which the owner lets through                                                            | Not yet    |
+| 10   | The outside check that wakes the owner when the product is down: `"live": true` with `"answeredBy": "kini-web"` in platform's `infra/products.json`                                                                                                                                                     | A session in `platform`. The owner approves its plan                                                         | Not yet    |
 
 ## What the owner stores
 
-The host reads each name of `.env.production.example` from Parameter Store under `/kini/<NAME>`, and refuses to deploy while one is missing. Only the owner stores a value. Each command below makes or reads its value without showing it.
+The host reads each name of `.env.production.example` from Parameter Store under `/kini/<NAME>`, and refuses to deploy while one is missing. Only the owner stores a value. Each command below makes or reads its value without showing it. `--no-cli-pager` lets AWS's command print its answer and go on. Without it, the answer may open in a reader that waits for the key `q`, and the command for the three passwords stands still after the first one.
 
 1. Sign in to AWS, which opens the browser:
 
@@ -53,18 +53,12 @@ The host reads each name of `.env.production.example` from Parameter Store under
 2. Make and store the three passwords. Each is 64 random characters that stay valid inside a database address:
 
    ```bash
-   for name in POSTGRES_PASSWORD KINI_API_DATABASE_PASSWORD KAFKA_PASSWORD; do aws ssm put-parameter --profile platform-ops --region eu-west-1 --type SecureString --name "/kini/$name" --value "$(openssl rand -hex 32)"; done
+   for name in POSTGRES_PASSWORD KINI_API_DATABASE_PASSWORD KAFKA_PASSWORD; do aws ssm put-parameter --no-cli-pager --profile platform-ops --region eu-west-1 --type SecureString --name "/kini/$name" --value "$(openssl rand -hex 32)"; done
    ```
 
    Store them once and leave them, because PostgreSQL keeps the first password it was started with. The command never replaces a value that exists. The shared services read `/kini/KAFKA_PASSWORD` too, to make the Kafka user, so it has to be there before step 2 merges.
 
-3. Store the list of the API's callers. It is JSON, and an empty list lets no caller in, while the pages work:
-
-   ```bash
-   aws ssm put-parameter --profile platform-ops --region eu-west-1 --type SecureString --name /kini/KINI_API_KEYS --value '[]'
-   ```
-
-4. Give the repo the number of the AWS account, which the deploy signs in to. The command does not show it:
+3. Give the repo the number of the AWS account, which the deploy signs in to. The command does not show it:
 
    ```bash
    gh secret set AWS_ACCOUNT_ID --repo zigordev/kini --body "$(aws sts get-caller-identity --profile platform-ops --query Account --output text)"
@@ -73,7 +67,7 @@ The host reads each name of `.env.production.example` from Parameter Store under
 This lists the names that are stored, without their values:
 
 ```bash
-aws ssm get-parameters-by-path --profile platform-ops --region eu-west-1 --path /kini --query 'Parameters[].Name' --output text
+aws ssm get-parameters-by-path --no-cli-pager --profile platform-ops --region eu-west-1 --path /kini --query 'Parameters[].Name' --output text
 ```
 
 A changed secret reaches the apps with the next deploy.

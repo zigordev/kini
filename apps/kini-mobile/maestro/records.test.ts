@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { type Flow, flowsIn, lostIn, outcomeOf, retryNotes, retryNotice } from './records.ts';
 
-const signIn = 'Sign in, write a note, stay signed in after a restart, and sign out';
+const signIn = 'Sign in, stay signed in after a restart, and sign out';
 const parts = 'Photograph every part of the design system, in light and in dark';
 const offline = "Command failed (host:transport:emulator-5554): device 'emulator-5554' not found";
 
@@ -86,7 +86,7 @@ describe('the outcome of a flow, from the record Maestro writes of its steps', (
         step('runFlowCommand', 'RUNNING', 3),
         step('assertConditionCommand', 'FAILED', 4, {
           error: {
-            message: 'Assertion is false: id: notes-empty is visible',
+            message: 'Assertion is false: id: sign-out is visible',
             debugMessage: 'Possible causes: a wrong selector',
           },
         }),
@@ -203,7 +203,7 @@ describe('what the runner says about a second attempt', () => {
 
   it('notes on the checks how the second attempt ended, escaping the commas and colons of the name and the line breaks and percent signs of the text', () => {
     expect(retryNotes(lost, true)).toBe(
-      '::warning title=Sign in%2C write a note%2C stay signed in after a restart%2C and sign out::It stopped at step 17, tapOnElement, while the step was still running, and Maestro gave no reason. The screen tests ran once more, and passed.\n'
+      '::warning title=Sign in%2C stay signed in after a restart%2C and sign out::It stopped at step 17, tapOnElement, while the step was still running, and Maestro gave no reason. The screen tests ran once more, and passed.\n'
     );
     expect(
       retryNotes(

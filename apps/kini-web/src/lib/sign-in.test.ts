@@ -51,8 +51,8 @@ describe('signing in with a password', () => {
     const values = { email: 'ada@example.com', password: 'p' };
     const { client, auth } = clientAnswering({});
 
-    expect(await signInWithPassword(auth, values, '/es/notes')).toBeNull();
-    expect(client.signIn.email).toHaveBeenCalledWith({ ...values, callbackURL: '/es/notes' });
+    expect(await signInWithPassword(auth, values, '/es/el-rondo')).toBeNull();
+    expect(client.signIn.email).toHaveBeenCalledWith({ ...values, callbackURL: '/es/el-rondo' });
   });
 
   it('says why it failed, as a code the page puts into words', async () => {
@@ -70,10 +70,10 @@ describe('the other ways to sign in', () => {
   it('starts Google with the next page as its callback', async () => {
     const { client, auth } = clientAnswering({});
 
-    expect(await signInWithGoogle(auth, '/notes')).toBeNull();
+    expect(await signInWithGoogle(auth, '/el-rondo')).toBeNull();
     expect(client.signIn.social).toHaveBeenCalledWith({
       provider: 'google',
-      callbackURL: '/notes',
+      callbackURL: '/el-rondo',
     });
     expect(await signInWithGoogle(clientAnswering({ social: failed() }).auth, '/')).toBe('failed');
   });
@@ -81,8 +81,8 @@ describe('the other ways to sign in', () => {
   it('signs in with a passkey and goes on, or says why not', async () => {
     const go = vi.fn();
 
-    expect(await signInWithPasskey(clientAnswering({}).auth, '/notes', go)).toBeNull();
-    expect(go).toHaveBeenCalledWith('/notes');
+    expect(await signInWithPasskey(clientAnswering({}).auth, '/el-rondo', go)).toBeNull();
+    expect(go).toHaveBeenCalledWith('/el-rondo');
     expect(await signInWithPasskey(clientAnswering({ passkey: failed() }).auth, '/', go)).toBe(
       'failed'
     );
@@ -92,13 +92,13 @@ describe('the other ways to sign in', () => {
     const { client, auth } = clientAnswering({});
 
     expect(
-      await signUp(auth, { name: 'Ada', email: 'ada@example.com', password: 'p' }, '/es/notes')
+      await signUp(auth, { name: 'Ada', email: 'ada@example.com', password: 'p' }, '/es/el-rondo')
     ).toBeNull();
     expect(client.signUp.email).toHaveBeenCalledWith({
       name: 'Ada',
       email: 'ada@example.com',
       password: 'p',
-      callbackURL: '/es/notes',
+      callbackURL: '/es/el-rondo',
     });
     expect(
       await signUp(
@@ -155,19 +155,19 @@ describe('the second factor', () => {
     const go = vi.fn();
     const { client, auth } = clientAnswering({});
 
-    expect(await verifyCode(auth, { code: '123456', trust: true }, '/notes', go)).toBeNull();
+    expect(await verifyCode(auth, { code: '123456', trust: true }, '/el-rondo', go)).toBeNull();
     expect(client.twoFactor.verifyTotp).toHaveBeenCalledWith({ code: '123456', trustDevice: true });
     await verifyCode(auth, { code: 'abcde-fghij', trust: false }, '/account', go);
     expect(client.twoFactor.verifyBackupCode).toHaveBeenCalledWith({
       code: 'abcde-fghij',
       trustDevice: false,
     });
-    expect(go.mock.calls).toEqual([['/notes'], ['/account']]);
+    expect(go.mock.calls).toEqual([['/el-rondo'], ['/account']]);
     expect(
       await verifyCode(
         clientAnswering({ totp: failed('INVALID_CODE') }).auth,
         { code: '000000', trust: false },
-        '/notes',
+        '/el-rondo',
         go
       )
     ).toBe('wrong-code');

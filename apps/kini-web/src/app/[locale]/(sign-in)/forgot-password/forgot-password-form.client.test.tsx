@@ -25,7 +25,7 @@ async function askFor(email: string): Promise<void> {
 
 describe('the form for a forgotten password', () => {
   it('asks for an address before it sends anything', async () => {
-    await render(<ForgotPasswordForm next="/notes" />);
+    await render(<ForgotPasswordForm next="/el-rondo" />);
 
     await askFor('not-an-address');
 
@@ -35,14 +35,14 @@ describe('the form for a forgotten password', () => {
 
   it('names the page that the link opens, and says the same whether or not there is an account', async () => {
     auth.requestPasswordReset.mockResolvedValue({ data: { status: true }, error: null });
-    await render(<ForgotPasswordForm next="/notes" />);
+    await render(<ForgotPasswordForm next="/el-rondo" />);
 
     await askFor(' ada@example.com ');
 
     await expect.element(page.getByRole('status')).toHaveTextContent(t('forgotPassword.sent'));
     expect(auth.requestPasswordReset).toHaveBeenCalledWith({
       email: 'ada@example.com',
-      redirectTo: '/es/reset-password?next=%2Fnotes',
+      redirectTo: '/es/reset-password?next=%2Fel-rondo',
     });
     await expect.element(page.getByRole('textbox')).not.toBeInTheDocument();
   });
@@ -51,7 +51,7 @@ describe('the form for a forgotten password', () => {
     auth.requestPasswordReset
       .mockResolvedValueOnce({ data: null, error: { status: 429 } })
       .mockResolvedValueOnce({ data: null, error: { status: 500 } });
-    await render(<ForgotPasswordForm next="/notes" />);
+    await render(<ForgotPasswordForm next="/el-rondo" />);
 
     await askFor('ada@example.com');
     await expect.element(page.getByRole('alert')).toHaveTextContent(t('problems.tooMany'));

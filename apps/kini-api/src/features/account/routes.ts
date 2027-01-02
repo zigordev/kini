@@ -1,4 +1,5 @@
-import { type ApiPlugin, forbidden, problemResponses } from '@zigordev/api';
+import { type ApiPlugin, problemResponses } from '@zigordev/api';
+import { userOf } from '@zigordev/auth/fastify';
 import * as z from 'zod';
 
 export const meSchema = z.object({
@@ -16,15 +17,12 @@ export const account: ApiPlugin = async (app) => {
         summary: 'Say who is signed in',
         tags: ['account'],
         operationId: 'getMe',
-        response: { 200: meSchema, ...problemResponses(401, 403) },
+        response: { 200: meSchema, ...problemResponses(401) },
       },
     },
     async (request) => {
-      const user = request.user ?? null;
-      if (user === null) {
-        throw forbidden('This route answers a signed-in person, not an API key.');
-      }
-      return { id: user.id, name: user.name, email: user.email, emailVerified: user.emailVerified };
+      const { id, name, email, emailVerified } = userOf(request);
+      return { id, name, email, emailVerified };
     }
   );
 };

@@ -20,10 +20,7 @@ import {
   emailFailed,
   emailRequested,
   emailSent,
-  type PushRequestedEvent,
   pushFailed,
-  pushRequested,
-  pushSent,
 } from '@zigordev/notifications-events';
 import { createLogger, type Logger } from '@zigordev/otel';
 import { captureLogs, expectProblem, type LogLine, useApp } from '@zigordev/test/app';
@@ -36,16 +33,11 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../app.ts';
 import { readConfig } from '../../config.ts';
-import { hashKey } from '../../plugins/api-keys.ts';
 import type { NotificationTopics } from '../../plugins/notifications.ts';
-import { firstLanguage } from '../../product.ts';
-import { testPushTexts } from '../devices/test-push.ts';
 
 const appUrl = 'http://kini.localhost';
 const password = 'correct horse battery staple';
-const reader = randomUUID();
 const refused = '@refused.example.com';
-const goneToken = 'fcm-token-gone-';
 const database = useTestDatabase();
 const kafka = useKafka();
 const logs = captureLogs();
@@ -61,26 +53,7 @@ let notifications: NotificationsStandIn;
 
 interface NotificationsStandIn {
   readonly requests: readonly EmailRequestedEvent[];
-  readonly pushes: readonly PushRequestedEvent[];
   stop(): Promise<void>;
-}
-
-async function answerPush(tx: Database, request: PushRequestedEvent): Promise<void> {
-  const at = new Date().toISOString();
-  const deviceId = request.data.device.id;
-  if (request.data.device.token.startsWith(goneToken)) {
-    await addToOutbox(tx, {
-      topic: topics.outcomes,
-      event: pushFailed,
-      data: { requestId: request.id, deviceId, failedAt: at, attempts: 1, reason: 'unregistered' },
-    });
-    return;
-  }
-  await addToOutbox(tx, {
-    topic: topics.outcomes,
-    event: pushSent,
-    data: { requestId: request.id, deviceId, sentAt: at, attempts: 1 },
-  });
 }
 
 async function answer(tx: Database, request: EmailRequestedEvent): Promise<void> {
@@ -102,7 +75,6 @@ async function answer(tx: Database, request: EmailRequestedEvent): Promise<void>
 
 function startNotificationsStandIn(db: Database, quiet: Logger): NotificationsStandIn {
   const requests: EmailRequestedEvent[] = [];
-  const pushes: PushRequestedEvent[] = [];
   const events = startEvents({
     connection: { clientId: 'notifications-api', ...kafka },
     db,
@@ -112,20 +84,15 @@ function startNotificationsStandIn(db: Database, quiet: Logger): NotificationsSt
       defineConsumer({
         group: uniqueTopic('notifications-api.requests'),
         topics: [topics.requests],
-        events: [emailRequested, pushRequested],
+        events: [emailRequested],
         handle: async (request, { tx }) => {
-          if (request.type === 'push.requested') {
-            pushes.push(request);
-            await answerPush(tx, request);
-            return;
-          }
           requests.push(request);
           await answer(tx, request);
         },
       }),
     ],
   });
-  return { requests, pushes, stop: () => events.stop() };
+  return { requests, stop: () => events.stop() };
 }
 
 beforeAll(async () => {
@@ -154,9 +121,6 @@ const server = useApp(() =>
     config: readConfig({
       OTEL_SERVICE_NAME: 'kini-api',
       DATABASE_URL: database.url,
-      API_KEYS: JSON.stringify([
-        { name: 'reader', sha256: hashKey(reader), scopes: ['notes:read'] },
-      ]),
       AUTH_SECRET: 'a-test-secret-that-is-long-enough-for-better-auth',
       AUTH_URL: appUrl,
       AUTH_GOOGLE_CLIENT_ID: google.clientId,
@@ -212,35 +176,14 @@ class Browser {
     );
   }
 
-  async post(url: string, body: unknown): Promise<LightMyRequestResponse> {
-    return this.send('POST', url, body);
-  }
-
-  async postEmpty(
-    url: string,
-    headers: Readonly<Record<string, string>> = {}
-  ): Promise<LightMyRequestResponse> {
-    return this.keep(
-      await server.app.inject({ method: 'POST', url, headers: { ...this.headers(), ...headers } })
-    );
-  }
-
-  async patch(url: string, body: unknown): Promise<LightMyRequestResponse> {
-    return this.send('PATCH', url, body);
-  }
-
   async delete(url: string): Promise<LightMyRequestResponse> {
     return this.keep(await server.app.inject({ method: 'DELETE', url, headers: this.headers() }));
   }
 
-  private async send(
-    method: 'POST' | 'PATCH',
-    url: string,
-    body: unknown
-  ): Promise<LightMyRequestResponse> {
+  async post(url: string, body: unknown): Promise<LightMyRequestResponse> {
     return this.keep(
       await server.app.inject({
-        method,
+        method: 'POST',
         url,
         headers: { ...this.headers(), 'content-type': 'application/json' },
         payload: JSON.stringify(body),
@@ -326,7 +269,7 @@ describe('sign-in with email and a password', () => {
     await browser.post('/api/auth/sign-up/email', { ...person, name: 'Ada Lovelace' });
     const first = await requestFor('verify-email', person.email);
     await untilNextToken();
-    const callbackURL = '/es/notes?status=open';
+    const callbackURL = '/en/account?from=email';
 
     const response = await browser.post('/api/auth/sign-in/email', { ...person, callbackURL });
 
@@ -363,26 +306,20 @@ describe('sign-in with email and a password', () => {
         callbackURL,
       });
 
-    const page = '/es/notes?status=open&q=Pe%C3%B1a#top';
+    const page = '/en/account?from=email&q=Pe%C3%B1a#top';
     expect((await goOnTo(page)).json()).toMatchObject({ redirect: true, url: page });
-    for (const refusedPage of ['//evil.example', '/notes?q=a\\b', '/a%2Fb', '/a%5cb']) {
+    for (const refusedPage of ['//evil.example', '/account?q=a\\b', '/a%2Fb', '/a%5cb']) {
       const response = await goOnTo(refusedPage);
       expect(response.statusCode).toBe(403);
       expect(response.json()).toMatchObject({ code: 'INVALID_CALLBACK_URL' });
     }
   });
 
-  it('answers 401 to nobody and 403 to an API key on the account route', async () => {
+  it('answers 401 to nobody on the account route', async () => {
     expectProblem(await new Browser().get('/api/v1/me'), {
       status: 401,
       code: 'auth.unauthenticated',
     });
-    const response = await server.app.inject({
-      method: 'GET',
-      url: '/api/v1/me',
-      headers: { authorization: `Bearer ${reader}` },
-    });
-    expectProblem(response, { status: 403, code: 'auth.forbidden' });
   });
 
   it('sets a new password through the reset email, which opens the page that the app names', async () => {
@@ -390,14 +327,14 @@ describe('sign-in with email and a password', () => {
     const visitor = new Browser();
     await visitor.post('/api/auth/request-password-reset', {
       email: 'grace@example.com',
-      redirectTo: '/es/reset-password?next=%2Fnotes%3Fstatus%3Dopen',
+      redirectTo: '/en/reset-password?next=%2Faccount%3Ffrom%3Demail',
     });
     const landing = await visitor.get(
       linkOf(await requestFor('reset-password', 'grace@example.com'))
     );
     const opened = new URL(String(landing.headers.location));
-    expect(opened.pathname).toBe('/es/reset-password');
-    expect(opened.searchParams.get('next')).toBe('/notes?status=open');
+    expect(opened.pathname).toBe('/en/reset-password');
+    expect(opened.searchParams.get('next')).toBe('/account?from=email');
     const token = opened.searchParams.get('token');
 
     const reset = await visitor.post('/api/auth/reset-password', {
@@ -565,9 +502,8 @@ describe('two-factor', () => {
 });
 
 describe('account deletion', () => {
-  it('deletes the account and its notes through the confirmation link, opened while signed in', async () => {
+  it('deletes the account and its row through the confirmation link, opened while signed in', async () => {
     const owner = await signUp('barbara@example.com');
-    const note = (await owner.post('/api/v1/notes', { title: 'Mine alone' })).json() as NoteBody;
     await owner.post('/api/auth/delete-user', {});
     const request = await requestFor('delete-account', 'barbara@example.com');
 
@@ -579,84 +515,10 @@ describe('account deletion', () => {
       password,
     });
     expect(again.statusCode).toBe(401);
-    const gone = await server.app.inject({
-      method: 'GET',
-      url: `/api/v1/notes/${note.id}`,
-      headers: { authorization: `Bearer ${reader}` },
-    });
-    expectProblem(gone, { status: 404, code: 'note.not_found' });
-  });
-});
-
-interface NoteBody {
-  readonly id: string;
-  readonly title: string;
-  readonly status: string;
-}
-
-interface NotesPage {
-  readonly items: readonly NoteBody[];
-}
-
-function titlesOf(response: LightMyRequestResponse): string[] {
-  return (response.json() as NotesPage).items.map((note) => note.title).sort();
-}
-
-describe('the notes of a signed-in person', () => {
-  it('lists, reads, changes and deletes only the notes the person wrote', async () => {
-    const grace = await signUp('grace.notes@example.com');
-    const alan = await signUp('alan.notes@example.com');
-    const created = await grace.post('/api/v1/notes', { title: 'Compile the report' });
-    expect(created.statusCode).toBe(201);
-    const graces = created.json() as NoteBody;
-    const alans = (
-      await alan.post('/api/v1/notes', { title: 'Break the code' })
-    ).json() as NoteBody;
-
-    expect(titlesOf(await grace.get('/api/v1/notes'))).toEqual(['Compile the report']);
-    expect(titlesOf(await alan.get('/api/v1/notes'))).toEqual(['Break the code']);
-    expect((await grace.get(`/api/v1/notes/${graces.id}`)).json()).toMatchObject({
-      title: 'Compile the report',
-    });
-    const changed = await grace.patch(`/api/v1/notes/${graces.id}`, { status: 'done' });
-    expect(changed.json()).toMatchObject({ status: 'done' });
-    expect((await grace.get('/api/v1/notes/counts')).json()).toEqual({ open: 0, done: 1 });
-    expect((await alan.get('/api/v1/notes/counts')).json()).toEqual({ open: 1, done: 0 });
-
-    expectProblem(await grace.get(`/api/v1/notes/${alans.id}`), {
-      status: 404,
-      code: 'note.not_found',
-    });
-    expectProblem(await grace.patch(`/api/v1/notes/${alans.id}`, { title: 'Mine now' }), {
-      status: 404,
-      code: 'note.not_found',
-    });
-    expectProblem(await grace.delete(`/api/v1/notes/${alans.id}`), {
-      status: 404,
-      code: 'note.not_found',
-    });
-    expect((await alan.get(`/api/v1/notes/${alans.id}`)).json()).toMatchObject({
-      title: 'Break the code',
-    });
-
-    expect((await grace.delete(`/api/v1/notes/${graces.id}`)).statusCode).toBe(204);
-    expect(titlesOf(await grace.get('/api/v1/notes'))).toEqual([]);
-  });
-
-  it('leaves every note to an API key that has the scope', async () => {
-    const katherine = await signUp('katherine.notes@example.com');
-    const written = (
-      await katherine.post('/api/v1/notes', { title: 'Check the orbit' })
-    ).json() as NoteBody;
-
-    const response = await server.app.inject({
-      method: 'GET',
-      url: `/api/v1/notes/${written.id}`,
-      headers: { authorization: `Bearer ${reader}` },
-    });
-
-    expect(response.statusCode).toBe(200);
-    expect(response.json()).toMatchObject({ title: 'Check the orbit' });
+    const left = await server.app.db.execute(
+      sql`SELECT count(*)::int AS people FROM users WHERE email = 'barbara@example.com'`
+    );
+    expect(left.rows).toEqual([{ people: 0 }]);
   });
 });
 
@@ -771,21 +633,41 @@ describe('the phones of a signed-in person', () => {
     });
   });
 
-  it('answers 401 without credentials, and 403 to an API key, which has no phone', async () => {
-    const anonymous = await server.app.inject({
-      method: 'POST',
-      url: '/api/v1/devices',
-      payload: { token: 'fcm-token', platform: 'android' },
-    });
-    const key = await server.app.inject({
-      method: 'POST',
-      url: '/api/v1/devices',
-      headers: { authorization: `Bearer ${reader}` },
-      payload: { token: 'fcm-token', platform: 'android' },
+  it('answers 401 without credentials', async () => {
+    const response = await new Browser().post('/api/v1/devices', {
+      token: 'fcm-token',
+      platform: 'android',
     });
 
-    expectProblem(anonymous, { status: 401, code: 'auth.unauthenticated' });
-    expectProblem(key, { status: 403, code: 'auth.forbidden' });
+    expectProblem(response, { status: 401, code: 'auth.unauthenticated' });
+  });
+
+  it('forgets a phone once the notifications service says that Firebase no longer knows it', async () => {
+    const lin = await signUp('lin.phones@example.com');
+    const device = (
+      await lin.post('/api/v1/devices', { token: 'fcm-token-of-lin', platform: 'android' })
+    ).json() as DeviceBody;
+    const requestId = randomUUID();
+
+    await addToOutbox(drizzle({ client: pool, casing: 'snake_case' }), {
+      topic: topics.outcomes,
+      event: pushFailed,
+      data: {
+        requestId,
+        deviceId: device.id,
+        failedAt: new Date().toISOString(),
+        attempts: 1,
+        reason: 'unregistered',
+      },
+    });
+
+    expect(await logOf('push.failed', requestId)).toMatchObject({
+      level: 'info',
+      deviceId: device.id,
+      reason: 'unregistered',
+      forgotten: true,
+    });
+    expect(await ownerOfDevice(device.id)).toEqual([]);
   });
 
   it('forgets every phone of a person whose account goes', async () => {
@@ -798,258 +680,10 @@ describe('the phones of a signed-in person', () => {
 
     expect(await ownerOfDevice(device.id)).toEqual([]);
   });
-});
 
-async function phoneOf(browser: Browser, token: string, platform = 'android'): Promise<string> {
-  return ((await browser.post('/api/v1/devices', { token, platform })).json() as DeviceBody).id;
-}
-
-function pushesTo(count: number, ...deviceIds: string[]): Promise<PushRequestedEvent[]> {
-  return eventually(`${count} pushes to ${deviceIds.join(', ')}`, () => {
-    const found = notifications.pushes.filter((push) => deviceIds.includes(push.data.device.id));
-    return found.length === count ? found : undefined;
-  });
-}
-
-describe('a test push to the phones of a signed-in person', () => {
-  it('asks notifications for one push to each phone, in the language asked for, and answers 202 with how many', async () => {
-    const lin = await signUp('lin.push@example.com');
-    const phone = await phoneOf(lin, 'fcm-token-of-lin-phone');
-    const tablet = await phoneOf(lin, 'fcm-token-of-lin-tablet', 'ios');
-
-    const response = await lin.postEmpty('/api/v1/devices/test-push', {
-      'accept-language': 'es-ES,es;q=0.9,en;q=0.8',
-    });
-
-    expect(response.statusCode).toBe(202);
-    expect(response.json()).toEqual({ devices: 2 });
-    const pushes = await pushesTo(2, phone, tablet);
-    const texts = {
-      title: 'Las notificaciones funcionan',
-      body: 'Esta es la notificación de prueba que pediste en Kini.',
-      data: {},
-      tags: { template: 'test-push', locale: 'es' },
-    };
-    expect(pushes.map((push) => push.data)).toEqual([
-      { device: { id: phone, platform: 'android', token: 'fcm-token-of-lin-phone' }, ...texts },
-      { device: { id: tablet, platform: 'ios', token: 'fcm-token-of-lin-tablet' }, ...texts },
-    ]);
-    for (const push of pushes) {
-      expect(await logOf('push.requested', push.id)).toMatchObject({
-        level: 'info',
-        deviceId: push.data.device.id,
-        template: 'test-push',
-      });
-      expect(await logOf('push.sent', push.id)).toMatchObject({
-        level: 'info',
-        deviceId: push.data.device.id,
-        attempts: 1,
-      });
-    }
-  });
-
-  it("writes in the product's first language when the phone asks for none that it has", async () => {
-    const tim = await signUp('tim.push@example.com');
-    const phone = await phoneOf(tim, 'fcm-token-of-tim');
-
-    await tim.postEmpty('/api/v1/devices/test-push', { 'accept-language': 'fr-FR' });
-
-    const [push] = await pushesTo(1, phone);
-    expect(push?.data).toMatchObject({
-      title: testPushTexts[firstLanguage].title,
-      tags: { template: 'test-push', locale: firstLanguage },
-    });
-  });
-
-  it('answers 429 with Retry-After to a second test within a minute, and counts each person on their own', async () => {
-    const ken = await signUp('ken.push@example.com');
-    const joan = await signUp('joan.push@example.com');
-    const kensPhone = await phoneOf(ken, 'fcm-token-of-ken');
-    await phoneOf(joan, 'fcm-token-of-joan');
-
-    const first = await ken.postEmpty('/api/v1/devices/test-push');
-    const second = await ken.postEmpty('/api/v1/devices/test-push');
-    const joans = await joan.postEmpty('/api/v1/devices/test-push');
-
-    expect(first.statusCode).toBe(202);
-    expectProblem(second, { status: 429, code: 'request.rate_limited' });
-    expect(Number(second.headers['retry-after'])).toBeGreaterThan(50);
-    expect(joans.statusCode).toBe(202);
-    expect(await pushesTo(1, kensPhone)).toHaveLength(1);
-  });
-
-  it('answers 409 to a person with no phone, and asks notifications for nothing', async () => {
-    const ida = await signUp('ida.push@example.com');
-    const before = notifications.pushes.length;
-
-    const response = await ida.postEmpty('/api/v1/devices/test-push');
-
-    expectProblem(response, { status: 409, code: 'device.none' });
-    expect(notifications.pushes).toHaveLength(before);
-  });
-
-  it('forgets a phone whose token Firebase says is no longer registered', async () => {
-    const ada = await signUp('ada.push@example.com');
-    const phone = await phoneOf(ada, `${goneToken}of-ada`);
-
-    await ada.postEmpty('/api/v1/devices/test-push');
-
-    const [push] = await pushesTo(1, phone);
-    expect(await logOf('push.failed', push?.id ?? '')).toMatchObject({
-      level: 'info',
-      deviceId: phone,
-      reason: 'unregistered',
-      forgotten: true,
-    });
-    expect(await ownerOfDevice(phone)).toEqual([]);
-  });
-
-  it('answers 401 without credentials, and 403 to an API key, which has no phone', async () => {
-    const anonymous = await server.app.inject({ method: 'POST', url: '/api/v1/devices/test-push' });
-    const key = await server.app.inject({
-      method: 'POST',
-      url: '/api/v1/devices/test-push',
-      headers: { authorization: `Bearer ${reader}` },
-    });
-
-    expectProblem(anonymous, { status: 401, code: 'auth.unauthenticated' });
-    expectProblem(key, { status: 403, code: 'auth.forbidden' });
-  });
-
-  it('never writes a push token or the texts of a push into a log line', async () => {
-    const lines = JSON.stringify(logs.lines);
-
-    expect(notifications.pushes.length).toBeGreaterThan(0);
-    expect(lines).not.toContain('fcm-token-of-');
-    expect(lines).not.toContain(goneToken);
-    expect(lines).not.toContain('Las notificaciones funcionan');
-    expect(lines).not.toContain('Notifications work');
-  });
-});
-
-interface Frame {
-  readonly event?: string;
-  readonly data?: string;
-}
-
-interface Stream {
-  readonly status: number;
-  readonly events: () => string[];
-  readonly changes: () => unknown[];
-  readonly leave: () => void;
-}
-
-async function liveAddress(): Promise<string> {
-  if (!server.app.server.listening) {
-    await server.app.listen({ port: 0, host: '127.0.0.1' });
-  }
-  const address = server.app.server.address();
-  const port = typeof address === 'object' && address !== null ? address.port : 0;
-  return `http://127.0.0.1:${port}/api/v1/live`;
-}
-
-async function openStream(headers: Record<string, string>, drawnAt?: number): Promise<Stream> {
-  const controller = new AbortController();
-  const query = drawnAt === undefined ? '' : `?drawnAt=${drawnAt}`;
-  const response = await fetch(`${await liveAddress()}${query}`, {
-    headers,
-    signal: controller.signal,
-  });
-  const frames: Frame[] = [];
-  if (response.ok && response.body !== null) {
-    const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
-    void (async () => {
-      let buffer = '';
-      try {
-        for (;;) {
-          const { value, done } = await reader.read();
-          if (done) {
-            return;
-          }
-          buffer += value;
-          for (let end = buffer.indexOf('\n\n'); end !== -1; end = buffer.indexOf('\n\n')) {
-            const lines = buffer.slice(0, end).split('\n');
-            buffer = buffer.slice(end + 2);
-            const event = lines.find((line) => line.startsWith('event: '))?.slice(7);
-            const data = lines.find((line) => line.startsWith('data: '))?.slice(6);
-            frames.push({ event, data });
-          }
-        }
-      } catch {
-        return;
-      }
-    })();
-  } else {
-    await response.body?.cancel();
-  }
-  return {
-    status: response.status,
-    events: () => frames.flatMap((frame) => frame.event ?? []),
-    changes: () =>
-      frames
-        .filter((frame) => frame.event === 'change')
-        .map((frame) => JSON.parse(frame.data ?? 'null') as unknown),
-    leave: () => controller.abort(),
-  };
-}
-
-describe('live updates of notes', () => {
-  it('tell a signed-in person, and nobody else, what changed in their notes', async () => {
-    const mary = await signUp('mary.live@example.com');
-    const john = await signUp('john.live@example.com');
-    const maryId = ((await mary.get('/api/v1/me')).json() as { id: string }).id;
-    const marys = await openStream(mary.headers());
-    const johns = await openStream(john.headers());
-    expect(marys.status).toBe(200);
-
-    const note = (
-      await mary.post('/api/v1/notes', { title: 'Plot the course' })
-    ).json() as NoteBody;
-    const first = await eventually('the change of the new note', () => marys.changes()[0]);
-    await mary.patch(`/api/v1/notes/${note.id}`, { status: 'done' });
-    await new Promise((resolve) => setTimeout(resolve, 1_100));
-    await mary.delete(`/api/v1/notes/${note.id}`);
-    await eventually('the change of the deleted note', () => marys.changes()[2]);
-
-    expect(first).toEqual({
-      channel: `notes:${maryId}`,
-      changes: [{ type: 'note.created', id: note.id }],
-    });
-    expect(marys.changes().slice(1)).toEqual([
-      { channel: `notes:${maryId}`, changes: [{ type: 'note.updated', id: note.id }] },
-      { channel: `notes:${maryId}`, changes: [{ type: 'note.deleted', id: note.id }] },
-    ]);
-    expect(johns.changes()).toEqual([]);
-    marys.leave();
-    johns.leave();
-  });
-
-  it('ask a page drawn before a change to read again, and never one drawn after it', async () => {
-    const joan = await signUp('joan.live@example.com');
-    const open = await openStream(joan.headers());
-    const before = Date.now();
-    await joan.post('/api/v1/notes', { title: 'Plot the course' });
-    await eventually('the change of the first note', () => open.changes()[0]);
-
-    const old = await openStream(joan.headers(), before);
-    const fresh = await openStream(joan.headers(), Date.now());
-    await joan.post('/api/v1/notes', { title: 'Check the course' });
-    await eventually('the change of the second note', () => old.changes()[0]);
-    await eventually('the change of the second note', () => fresh.changes()[0]);
-
-    expect(old.events()).toEqual(['resync', 'change']);
-    expect(fresh.events()).toEqual(['change']);
-    for (const stream of [open, old, fresh]) {
-      stream.leave();
-    }
-  });
-
-  it('refuse a stream to an API key and to nobody', async () => {
-    const withKey = await openStream({ authorization: `Bearer ${reader}` });
-    const nobody = await openStream({});
-
-    expect(withKey.status).toBe(403);
-    expect(nobody.status).toBe(401);
+  it('never writes a push token into a log line', () => {
+    expect(logs.find('device.registered').length).toBeGreaterThan(0);
+    expect(JSON.stringify(logs.lines)).not.toContain('fcm-token');
   });
 });
 

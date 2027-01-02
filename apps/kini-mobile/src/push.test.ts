@@ -1,16 +1,10 @@
 import { describe, expect, it, vi } from 'vitest';
-import en from '../../kini-web/messages/en.json';
-import es from '../../kini-web/messages/es.json';
 import {
   type Permission,
   type PushDevice,
   pushTextOf,
   rememberDevice,
-  sendTestPush,
   stopPush,
-  type TestPushOutcome,
-  testPushOutcomeOf,
-  testPushTextOf,
   turnOnPush,
 } from './push';
 
@@ -53,31 +47,31 @@ describe('turnOnPush', () => {
     const phone = device({});
     const register = vi.fn().mockResolvedValue('device-1');
 
-    expect(await turnOnPush(phone, register, 'Notes')).toEqual({
+    expect(await turnOnPush(phone, register, 'Rounds')).toEqual({
       state: 'on',
       deviceId: 'device-1',
     });
-    expect(phone.calls).toEqual(['prepare Notes', 'permission', 'token']);
+    expect(phone.calls).toEqual(['prepare Rounds', 'permission', 'token']);
     expect(register).toHaveBeenCalledWith('fcm-token', 'android');
   });
 
   it('asks the person when they have not answered yet, and takes their yes', async () => {
     const phone = device({ permission: 'undetermined', asked: 'granted' });
 
-    expect(await turnOnPush(phone, async () => 'device-2', 'Notes')).toEqual({
+    expect(await turnOnPush(phone, async () => 'device-2', 'Rounds')).toEqual({
       state: 'on',
       deviceId: 'device-2',
     });
-    expect(phone.calls).toEqual(['prepare Notes', 'permission', 'ask', 'token']);
+    expect(phone.calls).toEqual(['prepare Rounds', 'permission', 'ask', 'token']);
   });
 
   it('stops without a token when the person says no, or said no before', async () => {
     const register = vi.fn();
 
     expect(
-      await turnOnPush(device({ permission: 'undetermined', asked: 'denied' }), register, 'Notes')
+      await turnOnPush(device({ permission: 'undetermined', asked: 'denied' }), register, 'Rounds')
     ).toEqual({ state: 'denied' });
-    expect(await turnOnPush(device({ permission: 'denied' }), register, 'Notes')).toEqual({
+    expect(await turnOnPush(device({ permission: 'denied' }), register, 'Rounds')).toEqual({
       state: 'denied',
     });
     expect(register).not.toHaveBeenCalled();
@@ -85,19 +79,19 @@ describe('turnOnPush', () => {
 
   it('says the build cannot receive push when the phone has no channel or no token, as without Firebase', async () => {
     expect(
-      await turnOnPush(device({ prepare: new Error('no channel') }), vi.fn(), 'Notes')
+      await turnOnPush(device({ prepare: new Error('no channel') }), vi.fn(), 'Rounds')
     ).toEqual({ state: 'unavailable', failedStep: 'prepare' });
     expect(
       await turnOnPush(
         device({ token: new Error('FirebaseApp is not initialized') }),
         vi.fn(),
-        'Notes'
+        'Rounds'
       )
     ).toEqual({ state: 'unavailable', failedStep: 'token' });
   });
 
   it('says it failed when the API does not keep the token', async () => {
-    expect(await turnOnPush(device({}), async () => undefined, 'Notes')).toEqual({
+    expect(await turnOnPush(device({}), async () => undefined, 'Rounds')).toEqual({
       state: 'failed',
       failedStep: 'register',
     });
@@ -113,15 +107,15 @@ describe('turnOnPush on a phone that does not answer', () => {
       [step]: never,
     });
 
-    expect(await turnOnPush(stuck('prepare'), vi.fn(), 'Notes', 5)).toEqual({
+    expect(await turnOnPush(stuck('prepare'), vi.fn(), 'Rounds', 5)).toEqual({
       state: 'unavailable',
       failedStep: 'prepare',
     });
-    expect(await turnOnPush(stuck('permission'), vi.fn(), 'Notes', 5)).toEqual({
+    expect(await turnOnPush(stuck('permission'), vi.fn(), 'Rounds', 5)).toEqual({
       state: 'unavailable',
       failedStep: 'permission',
     });
-    expect(await turnOnPush(stuck('token'), vi.fn(), 'Notes', 5)).toEqual({
+    expect(await turnOnPush(stuck('token'), vi.fn(), 'Rounds', 5)).toEqual({
       state: 'failed',
       failedStep: 'token',
     });
@@ -137,7 +131,7 @@ describe('turnOnPush on a phone that does not answer', () => {
         }),
     };
 
-    expect(await turnOnPush(answered, async () => 'device-8', 'Notes', 5)).toEqual({
+    expect(await turnOnPush(answered, async () => 'device-8', 'Rounds', 5)).toEqual({
       state: 'on',
       deviceId: 'device-8',
     });
@@ -223,48 +217,5 @@ describe('stopPush', () => {
       })
     ).resolves.toBeUndefined();
     expect(kept.state.cleared).toBe(true);
-  });
-});
-
-describe('sendTestPush', () => {
-  it('says the test is on its way when the API answers 202', async () => {
-    expect(await sendTestPush(async () => 202)).toBe('sent');
-  });
-
-  it('asks the person to wait when the API answers 429, after a test less than a minute ago', async () => {
-    expect(await sendTestPush(async () => 429)).toBe('wait');
-  });
-
-  it('says the phone is no longer registered when the API answers 409', async () => {
-    expect(await sendTestPush(async () => 409)).toBe('none');
-  });
-
-  it.each([400, 401, 500, 503])('calls any other answer, such as %i, a failure', async (status) => {
-    expect(await sendTestPush(async () => status)).toBe('failed');
-  });
-
-  it('calls a request that never answers a failure', async () => {
-    expect(
-      await sendTestPush(async () => {
-        throw new Error('timed out');
-      })
-    ).toBe('failed');
-  });
-});
-
-describe('testPushTextOf', () => {
-  const outcomes: readonly TestPushOutcome[] = ['sent', 'wait', 'none', 'failed'];
-
-  it('names a text that exists in both languages for every outcome', () => {
-    for (const outcome of outcomes) {
-      const key = testPushTextOf(outcome).replace('push.', '') as keyof typeof en.push;
-      expect(en.push[key]).toEqual(expect.any(String));
-      expect(es.push[key]).toEqual(expect.any(String));
-    }
-    expect(new Set(outcomes.map(testPushTextOf)).size).toBe(outcomes.length);
-  });
-
-  it('maps each answer of the API to one outcome', () => {
-    expect([202, 409, 429, 500].map(testPushOutcomeOf)).toEqual(['sent', 'none', 'wait', 'failed']);
   });
 });

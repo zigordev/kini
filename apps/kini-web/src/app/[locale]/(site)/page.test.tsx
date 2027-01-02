@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { otherLocale, testLocale } from '../../../../test/locale.ts';
 import { linksIn, markupOf } from '../../../../test/markup.tsx';
 import { asHtml, textsIn } from '../../../../test/texts.ts';
-import { defaultLocale } from '../../../i18n/locales.ts';
+import { defaultLocale, locales } from '../../../i18n/locales.ts';
 import Front, { generateMetadata } from './page.tsx';
 
 const request = vi.hoisted(() => ({ user: null as { readonly name: string } | null }));
@@ -28,22 +28,20 @@ describe('the front page', () => {
     expect(
       [...html.matchAll(/<h2 class="ds-point__title">([^<]+)<\/h2>/g)].map(([, title]) => title)
     ).toEqual([
-      asHtml(t('front.writeTitle')),
-      asHtml(t('front.findTitle')),
-      asHtml(t('front.liveTitle')),
+      asHtml(t('front.matchesTitle')),
+      asHtml(t('front.ticketTitle')),
+      asHtml(t('front.seasonTitle')),
     ]);
+    expect(html).toContain(`>${asHtml(t('front.noBets'))}</p>`);
     expect(await generateMetadata()).toEqual({
       title: `${t('app.name')} — ${t('front.title')}`,
       description: t('front.description'),
     });
   });
 
-  it.each([
-    ['en', ['Dec 30, 2026', 'Dec 29, 2026', 'Dec 27, 2026']],
-    ['es', ['30 dic 2026', '29 dic 2026', '27 dic 2026']],
-  ] as const)(
-    'shows the notes in a picture, dated from today, that assistive technology reads as one, in %s',
-    async (locale, dates) => {
+  it.each(locales)(
+    "shows a team's round in a picture that assistive technology reads as one, in %s",
+    async (locale) => {
       testLocale.current = locale;
       const t = textsIn(locale);
 
@@ -52,11 +50,11 @@ describe('the front page', () => {
       expect(html).toContain(
         `<div class="ds-app-picture" role="img" aria-label="${asHtml(t('front.pictureLabel'))}"><div class="ds-app-picture__window" inert="">`
       );
+      expect(html).toContain(asHtml(t('front.pictureRound', { number: 31 })));
+      expect(html).toContain(asHtml(t('front.pictureSetOf', { set: 12, all: 15 })));
       expect(
-        [...html.matchAll(/<div class="ds-card__label">([^<]+)<\/div>/g)].map(([, date]) => date)
-      ).toEqual(dates);
-      expect(html).toContain(`>${asHtml(t('front.pictureCoffee'))}</div>`);
-      expect(html).toContain(`data-tone="success">${asHtml(t('notes.done'))}</span>`);
+        [...html.matchAll(/data-tone="accent">([^<]+)<\/span>/g)].map(([, signs]) => signs)
+      ).toEqual(['1', '1X2', 'X', '12']);
     }
   );
 
@@ -74,13 +72,13 @@ describe('the front page', () => {
     });
   });
 
-  it('sends someone who is signed in to their notes, in their language', async () => {
+  it('sends someone who is signed in to their account, in their language', async () => {
     request.user = { name: 'Ada Lovelace' };
-    await expect(Front()).rejects.toMatchObject({ digest: expect.stringContaining(';/notes;') });
+    await expect(Front()).rejects.toMatchObject({ digest: expect.stringContaining(';/account;') });
 
     testLocale.current = otherLocale;
     await expect(Front()).rejects.toMatchObject({
-      digest: expect.stringContaining(`;/${otherLocale}/notes;`),
+      digest: expect.stringContaining(`;/${otherLocale}/account;`),
     });
   });
 });

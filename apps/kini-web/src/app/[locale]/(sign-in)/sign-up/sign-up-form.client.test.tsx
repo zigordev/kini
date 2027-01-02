@@ -29,7 +29,7 @@ async function fill(name: string, email: string, password: string): Promise<void
 
 describe('the sign-up form', () => {
   it('says what is wrong under each field, and sends nothing', async () => {
-    await render(<SignUpForm next="/notes" />);
+    await render(<SignUpForm next="/el-rondo" />);
 
     await userEvent.click(page.getByRole('button', { name: t('signUp.submit') }));
 
@@ -38,7 +38,7 @@ describe('the sign-up form', () => {
   });
 
   it('names an address that is not one, and a password that is too short', async () => {
-    await render(<SignUpForm next="/notes" />);
+    await render(<SignUpForm next="/el-rondo" />);
 
     await fill('Ada', 'not-an-address', 'short');
 
@@ -49,7 +49,7 @@ describe('the sign-up form', () => {
 
   it('sends the account with the page to open next, and says the link is in the inbox', async () => {
     auth.signUp.email.mockResolvedValue({ data: {}, error: null });
-    await render(<SignUpForm next="/notes" />);
+    await render(<SignUpForm next="/el-rondo" />);
 
     await fill(' Ada ', 'ada@example.com', 'correct horse battery');
 
@@ -58,13 +58,13 @@ describe('the sign-up form', () => {
       name: 'Ada',
       email: 'ada@example.com',
       password: 'correct horse battery',
-      callbackURL: '/es/notes',
+      callbackURL: '/es/el-rondo',
     });
   });
 
   it('says so when the account was not created', async () => {
     auth.signUp.email.mockResolvedValue({ data: null, error: {} });
-    await render(<SignUpForm next="/notes" />);
+    await render(<SignUpForm next="/el-rondo" />);
 
     await fill('Ada', 'ada@example.com', 'correct horse battery');
 
@@ -73,13 +73,13 @@ describe('the sign-up form', () => {
 
   it('starts Google with the page to open next, and says so when it is not available', async () => {
     auth.signIn.social.mockResolvedValueOnce({ error: null }).mockResolvedValueOnce({ error: {} });
-    await render(<SignUpForm next="/notes" />);
+    await render(<SignUpForm next="/el-rondo" />);
     const google = page.getByRole('button', { name: t('signIn.google') });
 
     await userEvent.click(google);
     expect(auth.signIn.social).toHaveBeenCalledWith({
       provider: 'google',
-      callbackURL: '/es/notes',
+      callbackURL: '/es/el-rondo',
     });
     await userEvent.click(google);
 

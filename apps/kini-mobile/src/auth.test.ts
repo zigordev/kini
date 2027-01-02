@@ -11,7 +11,7 @@ describe('authNamesOf', () => {
   });
 
   it('takes the first scheme when app.json names several', () => {
-    expect(authNamesOf(['notes', 'notes-beta']).scheme).toBe('notes');
+    expect(authNamesOf(['kini', 'kini-beta']).scheme).toBe('kini');
   });
 
   it('refuses an app.json without a scheme', () => {
@@ -23,14 +23,14 @@ describe('authNamesOf', () => {
 
 describe('newPasswordType', () => {
   it('asks the iPhone for a strong password once a domain confirms the app', () => {
-    expect(
-      newPasswordType(['applinks:notes.example.com', 'webcredentials:notes.example.com'])
-    ).toBe('newPassword');
+    expect(newPasswordType(['applinks:kini.example.com', 'webcredentials:kini.example.com'])).toBe(
+      'newPassword'
+    );
   });
 
   it('leaves the password to the person without such a domain, as the iPhone offers none then', () => {
     expect(newPasswordType(undefined)).toBe('password');
     expect(newPasswordType([])).toBe('password');
-    expect(newPasswordType(['applinks:notes.example.com'])).toBe('password');
+    expect(newPasswordType(['applinks:kini.example.com'])).toBe('password');
   });
 });

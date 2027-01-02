@@ -1,5 +1,5 @@
 appId: com.zigordev.kini
-name: Sign in, write a note, stay signed in after a restart, and sign out
+name: Sign in, stay signed in after a restart, and sign out
 ---
 - runFlow: steps/start-clean.yaml
 - tapOn:
@@ -9,28 +9,11 @@ name: Sign in, write a note, stay signed in after a restart, and sign out
     env:
       EMAIL: ${MAESTRO_EMAIL}
       PASSWORD: ${MAESTRO_PASSWORD}
-- assertVisible:
-    id: notes-empty
-- tapOn:
-    id: new-note
-- tapOn:
-    id: title
-- inputText: Milk from the screen test
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - hideKeyboard
-- tapOn:
-    id: save
-- assertVisible:
-    id: delete
+- assertVisible: ${MAESTRO_NAME}, ${MAESTRO_EMAIL}
 - stopApp
 - launchApp:
     permissions:
       notifications: allow
-- tapOn:
-    id: account
 - assertVisible: ${MAESTRO_NAME}, ${MAESTRO_EMAIL}
 - tapOn:
     id: sign-out

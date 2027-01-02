@@ -14,7 +14,7 @@ const request = vi.hoisted(() => ({
 
 vi.mock('next/navigation', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
-  usePathname: () => '/notes',
+  usePathname: () => '/account',
   useSearchParams: () => new URLSearchParams(),
   useParams: () => ({ locale: testLocale.current }),
   useRouter: () => ({}),
@@ -37,7 +37,7 @@ async function layout(children: string): Promise<string> {
 }
 
 describe("the app's shell", () => {
-  it('holds a skip link, a top bar, the main places and one main for someone signed in', async () => {
+  it('holds a skip link, a top bar and one main for someone signed in', async () => {
     request.user = ada;
     const t = textsIn(defaultLocale);
 
@@ -54,13 +54,8 @@ describe("the app's shell", () => {
     expect(html).toContain(`height="24"/>${asHtml(t('app.name'))}</a>`);
     expect(html).not.toContain('ds-command-palette');
     expect(html).not.toContain('role="dialog"');
-    expect(html).toContain(`<nav aria-label="${asHtml(t('nav.label'))}" class="ds-app-nav">`);
-    expect(html).toContain('<a class="ds-app-nav__link" aria-current="page" href="/notes">');
-    expect(html).toContain('<a class="ds-app-nav__link" href="/account">');
-    for (const place of ['nav.notes', 'nav.account'] as const) {
-      expect(html).toContain(`<span class="ds-app-nav__label">${asHtml(t(place))}</span>`);
-    }
-    expect(linksIn(html)).toEqual(['#main', '/', '/notes', '/account']);
+    expect(html).not.toContain('<nav');
+    expect(linksIn(html)).toEqual(['#main', '/']);
     expect(html).toMatch(
       /<main id="main" tabindex="-1" class="ds-app-shell__main"><div class="[^"]+">page<\/div><\/main>/
     );
@@ -104,14 +99,13 @@ describe("the app's shell", () => {
     expect(html).not.toContain('role="menu"');
   });
 
-  it('offers the way to sign in, and no places, to someone who is not signed in', async () => {
+  it('offers the way to sign in, and no account menu, to someone who is not signed in', async () => {
     const t = textsIn(defaultLocale);
 
     const html = await layout('page');
 
     expect(linksIn(html)).toEqual(['#main', '/', '/sign-in']);
     expect(html).toContain(`href="/sign-in">${asHtml(t('signIn.title'))}</a>`);
-    expect(html).not.toContain('ds-app-nav');
     expect(html).not.toContain('ds-account-menu');
   });
 
@@ -125,13 +119,7 @@ describe("the app's shell", () => {
     expect(html).toContain(
       `class="ds-language-selector__current" lang="${otherLocale}">${asHtml(t(`language.${otherLocale}`))}</span>`
     );
-    expect(html).toContain(`<nav aria-label="${asHtml(t('nav.label'))}" class="ds-app-nav">`);
     expect(html).toContain(`>${asHtml(t('app.skipToContent'))}</a>`);
-    expect(linksIn(html)).toEqual([
-      '#main',
-      `/${otherLocale}`,
-      `/${otherLocale}/notes`,
-      `/${otherLocale}/account`,
-    ]);
+    expect(linksIn(html)).toEqual(['#main', `/${otherLocale}`]);
   });
 });

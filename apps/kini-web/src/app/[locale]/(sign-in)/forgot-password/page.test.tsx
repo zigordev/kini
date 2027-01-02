@@ -29,9 +29,9 @@ describe('the page for a forgotten password', () => {
   });
 
   it('keeps the page that a person asked for, and never one of another site', async () => {
-    expect(linksIn(await pageFor('/notes?status=open'))).toEqual([
+    expect(linksIn(await pageFor('/el-rondo?round=31'))).toEqual([
       '/',
-      '/sign-in?next=%2Fnotes%3Fstatus%3Dopen',
+      '/sign-in?next=%2Fel-rondo%3Fround%3D31',
     ]);
     expect(linksIn(await pageFor('//evil.example'))).toEqual(['/', '/sign-in?next=%2F']);
   });

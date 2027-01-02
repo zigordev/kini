@@ -94,11 +94,11 @@ describe('the sign-in page', () => {
   it('keeps the page that a person asked for on the way to sign up or to a new password', async () => {
     const { default: SignIn } = await import('./page.tsx');
 
-    const next = '/notes?status=open';
+    const next = '/el-rondo?round=31';
     const html = render(await SignIn({ searchParams: Promise.resolve({ next }) }));
 
-    expect(html).toContain('href="/sign-up?next=%2Fnotes%3Fstatus%3Dopen"');
-    expect(html).toContain('href="/forgot-password?next=%2Fnotes%3Fstatus%3Dopen"');
+    expect(html).toContain('href="/sign-up?next=%2Fel-rondo%3Fround%3D31"');
+    expect(html).toContain('href="/forgot-password?next=%2Fel-rondo%3Fround%3D31"');
   });
 
   it('sends a person who is signed in on to where they were going', async () => {
@@ -106,9 +106,9 @@ describe('the sign-in page', () => {
     const { default: SignIn } = await import('./page.tsx');
 
     await expect(
-      SignIn({ searchParams: Promise.resolve({ next: '/notes' }) })
+      SignIn({ searchParams: Promise.resolve({ next: '/el-rondo' }) })
     ).rejects.toMatchObject({
-      digest: expect.stringContaining(';/notes;'),
+      digest: expect.stringContaining(';/el-rondo;'),
     });
   });
 
@@ -116,7 +116,7 @@ describe('the sign-in page', () => {
     request.cookie = 'kini.session_token=abc';
     const { default: SignIn } = await import('./page.tsx');
 
-    for (const next of ['/\\evil.example', ['/notes', '/account']]) {
+    for (const next of ['/\\evil.example', ['/el-rondo', '/account']]) {
       await expect(SignIn({ searchParams: Promise.resolve({ next }) })).rejects.toMatchObject({
         digest: expect.stringContaining(';/;'),
       });
@@ -170,10 +170,10 @@ describe('the sign-up and two-factor pages', () => {
         /href="(\/sign-in[^"]*)"/
       )?.[1];
 
-    expect(await linkFor('/notes?status=open')).toBe('/sign-in?next=%2Fnotes%3Fstatus%3Dopen');
+    expect(await linkFor('/el-rondo?round=31')).toBe('/sign-in?next=%2Fel-rondo%3Fround%3D31');
     expect(await linkFor('//evil.example')).toBe('/sign-in?next=%2F');
     expect(await linkFor('/\\evil.example')).toBe('/sign-in?next=%2F');
-    expect(await linkFor(['/notes', '/account'])).toBe('/sign-in?next=%2F');
+    expect(await linkFor(['/el-rondo', '/account'])).toBe('/sign-in?next=%2F');
   });
 
   it('take a code from the authenticator app or a backup code, and can trust the device', async () => {

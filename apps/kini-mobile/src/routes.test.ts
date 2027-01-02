@@ -9,22 +9,22 @@ import {
 } from './routes';
 
 describe('screensAfterSignIn', () => {
-  it('opens the notes when nobody asked for a screen', () => {
-    expect(screensAfterSignIn(undefined)).toEqual(['/notes']);
-    expect(screensAfterSignIn('')).toEqual(['/notes']);
-    expect(screensAfterSignIn('/notes')).toEqual(['/notes']);
-    expect(screensAfterSignIn('/')).toEqual(['/notes']);
+  it('opens the account when nobody asked for a screen', () => {
+    expect(screensAfterSignIn(undefined)).toEqual(['/account']);
+    expect(screensAfterSignIn('')).toEqual(['/account']);
+    expect(screensAfterSignIn('/account')).toEqual(['/account']);
+    expect(screensAfterSignIn('/')).toEqual(['/account']);
   });
 
-  it('opens the screen a person came for on top of the notes, so going back leads there', () => {
-    expect(screensAfterSignIn('/notes/new')).toEqual(['/notes', '/notes/new']);
-    expect(screensAfterSignIn('/account')).toEqual(['/notes', '/account']);
+  it('opens the screen a person came for on top of the account, so going back leads there', () => {
+    expect(screensAfterSignIn('/el-rondo')).toEqual(['/account', '/el-rondo']);
+    expect(screensAfterSignIn('/el-rondo/new')).toEqual(['/account', '/el-rondo/new']);
   });
 
   it('never leaves the app for an address that a link brought along', () => {
-    expect(screensAfterSignIn('https://evil.example')).toEqual(['/notes']);
-    expect(screensAfterSignIn('//evil.example')).toEqual(['/notes']);
-    expect(screensAfterSignIn(['/account', '/notes/new'])).toEqual(['/notes']);
+    expect(screensAfterSignIn('https://evil.example')).toEqual(['/account']);
+    expect(screensAfterSignIn('//evil.example')).toEqual(['/account']);
+    expect(screensAfterSignIn(['/el-rondo', '/el-rondo/new'])).toEqual(['/account']);
   });
 });
 
@@ -48,11 +48,11 @@ describe('screenOf', () => {
 
   it.each([
     'shop://sign-in',
-    'shop://sign-in?next=%2Fnotes%2Fnew',
-    'shop://notes/new',
+    'shop://sign-in?next=%2Fel-rondo%2Fnew',
+    'shop://el-rondo/new',
     'shop://sign-in-help?code=abc',
     'other://sign-in?code=abc',
-    '/notes',
+    '/el-rondo',
   ])('leaves %s as it is', (path) => {
     expect(screenOf({ path, initial: false }, 'shop')).toBe(path);
     expect(screenOf({ path, initial: true }, 'shop')).toBe(path);
@@ -83,7 +83,7 @@ describe('sessionViewOf', () => {
 describe('isOpening', () => {
   it('keeps the logo up until the phone knows whether somebody is signed in', () => {
     expect(isOpening('waiting', '/')).toBe(true);
-    expect(isOpening('waiting', '/notes/new')).toBe(true);
+    expect(isOpening('waiting', '/el-rondo/new')).toBe(true);
   });
 
   it.each(['/', '/sign-in', '/sign-up', '/forgot-password', '/two-factor'])(
@@ -95,7 +95,7 @@ describe('isOpening', () => {
     }
   );
 
-  it.each(['/notes', '/notes/new', '/account', '/a-page-that-is-not-there'])(
+  it.each(['/el-rondo', '/el-rondo/new', '/account', '/a-page-that-is-not-there'])(
     'shows %s to everybody',
     (path) => {
       expect(isFront(path)).toBe(false);

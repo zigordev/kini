@@ -2,7 +2,7 @@
   "name": "kini-web",
   "version": "0.0.0",
   "private": true,
-  "description": "The web app of Kini: a Next.js app with a front page, sign-in and the notes",
+  "description": "The web app of Kini: a Next.js app with a front page, sign-in and the account",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {

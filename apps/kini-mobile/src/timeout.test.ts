@@ -7,7 +7,7 @@ import {
   withTimeout,
 } from './timeout';
 
-const url = 'https://api.test/api/v1/hello';
+const url = 'https://api.test/api/v1/me';
 
 function hanging() {
   const seen: { signal?: AbortSignal | null | undefined } = {};
@@ -115,7 +115,7 @@ describe('withTimeout', () => {
 
   it('leaves the rest of the request as it was', async () => {
     const fetcher = vi.fn(async () => new Response(null, { status: 204 }));
-    const request = new Request('https://api.test/api/v1/notes', { method: 'POST' });
+    const request = new Request('https://api.test/api/v1/devices', { method: 'POST' });
 
     await withTimeout(fetcher)(request, { headers: { 'x-test': '1' } });
 

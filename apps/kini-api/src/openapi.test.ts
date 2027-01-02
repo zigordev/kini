@@ -17,18 +17,6 @@ describe('the committed OpenAPI file', () => {
       Object.values(path).map((operation) => operation.operationId)
     );
 
-    expect(operations.sort()).toEqual([
-      'countNotes',
-      'createNote',
-      'deleteNote',
-      'getHello',
-      'getMe',
-      'getNote',
-      'listNotes',
-      'registerDevice',
-      'removeDevice',
-      'sendTestPush',
-      'updateNote',
-    ]);
+    expect(operations.sort()).toEqual(['getMe', 'registerDevice', 'removeDevice']);
   });
 });
