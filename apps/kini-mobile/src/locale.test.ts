@@ -31,7 +31,7 @@ describe('webPath', () => {
   it('names a page of the web app as the web app does, in the language of the phone', () => {
     const [first, other] = locales;
 
-    expect(webPath('/notes', first)).toBe('/notes');
+    expect(webPath('/el-rondo', first)).toBe('/el-rondo');
     expect(webPath('/reset-password', other)).toBe(`/${other}/reset-password`);
   });
 });

@@ -8,6 +8,13 @@
   padding-inline: var(--ds-space-4);
 }
 
+.promise {
+  max-inline-size: var(--ds-size-measure);
+  margin: 0;
+  color: var(--ds-color-fg-muted);
+  font-size: var(--ds-font-size-sm);
+}
+
 @media (width >= 52.5rem) {
   .page {
     gap: var(--ds-space-16);

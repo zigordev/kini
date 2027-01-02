@@ -27,9 +27,9 @@ describe('the auth client', () => {
 
   it.each([
     ['', '/two-factor'],
-    ['?next=%2Fnotes%3Fstatus%3Dopen', '/two-factor?next=%2Fnotes%3Fstatus%3Dopen'],
+    ['?next=%2Fel-rondo%3Fround%3D31', '/two-factor?next=%2Fel-rondo%3Fround%3D31'],
     ['?next=%2F%2Fevil.example', '/two-factor?next=%2F'],
-    ['?next=%2Fnotes&next=%2Faccount', '/two-factor?next=%2F'],
+    ['?next=%2Fel-rondo&next=%2Faccount', '/two-factor?next=%2F'],
   ])('sends a person with a second step from /sign-in%s to %s', async (search, page) => {
     vi.stubGlobal('window', { location: { search } });
     const { getAuthClient } = await import('./auth-client.ts');

@@ -54,11 +54,11 @@ describe('the sign-in check of a page', () => {
   it("sends a person who is not signed in to the sign-in page in the page's language", async () => {
     testLocale.current = otherLocale;
 
-    await requireUser('/notes?status=open');
+    await requireUser('/el-rondo?round=31');
 
     expect(auth.requireUser).toHaveBeenLastCalledWith(
       `/${otherLocale}/sign-in`,
-      '/notes?status=open'
+      '/el-rondo?round=31'
     );
   });
 

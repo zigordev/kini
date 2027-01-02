@@ -3,7 +3,7 @@ import { apiUrl, defaultApiUrl } from './config';
 
 describe('apiUrl', () => {
   it('takes the address the build was given, without a trailing slash', () => {
-    expect(apiUrl('https://notes.zigordev.com/')).toBe('https://notes.zigordev.com');
+    expect(apiUrl('https://kini.zigordev.com/')).toBe('https://kini.zigordev.com');
   });
 
   it('falls back to the API on this Mac when the build was given none', () => {

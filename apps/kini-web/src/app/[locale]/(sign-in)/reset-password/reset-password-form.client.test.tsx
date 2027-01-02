@@ -27,7 +27,7 @@ async function choose(password: string): Promise<void> {
 
 describe('the form for a new password', () => {
   it('refuses a password that is too short before it sends anything', async () => {
-    await render(<ResetPasswordForm token="from-the-link" next="/notes" />);
+    await render(<ResetPasswordForm token="from-the-link" next="/el-rondo" />);
 
     await choose('short');
 
@@ -37,7 +37,7 @@ describe('the form for a new password', () => {
 
   it('saves the password with the token of the link, and leads to sign-in with the page to open next', async () => {
     auth.resetPassword.mockResolvedValue({ data: { status: true }, error: null });
-    await render(<ResetPasswordForm token="from-the-link" next="/notes" />);
+    await render(<ResetPasswordForm token="from-the-link" next="/el-rondo" />);
 
     await choose('correct horse battery');
 
@@ -48,25 +48,25 @@ describe('the form for a new password', () => {
     });
     await expect
       .element(page.getByRole('link', { name: t('resetPassword.signIn') }))
-      .toHaveAttribute('href', '/sign-in?next=%2Fnotes');
+      .toHaveAttribute('href', '/sign-in?next=%2Fel-rondo');
     await expect.element(page.getByLabelText(t('resetPassword.password'))).not.toBeInTheDocument();
   });
 
   it('offers a new link when this one was used already, or its hour is over', async () => {
     auth.resetPassword.mockResolvedValue({ data: null, error: { code: 'INVALID_TOKEN' } });
-    await render(<ResetPasswordForm token="used" next="/notes" />);
+    await render(<ResetPasswordForm token="used" next="/el-rondo" />);
 
     await choose('correct horse battery');
 
     await expect.element(page.getByRole('alert')).toHaveTextContent(t('resetPassword.oldLink'));
     await expect
       .element(page.getByRole('link', { name: t('resetPassword.newLink') }))
-      .toHaveAttribute('href', '/forgot-password?next=%2Fnotes');
+      .toHaveAttribute('href', '/forgot-password?next=%2Fel-rondo');
   });
 
   it('keeps the form and says so when the password was not saved', async () => {
     auth.resetPassword.mockResolvedValue({ data: null, error: { status: 500 } });
-    await render(<ResetPasswordForm token="from-the-link" next="/notes" />);
+    await render(<ResetPasswordForm token="from-the-link" next="/el-rondo" />);
 
     await choose('correct horse battery');
 

@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function Front() {
   if ((await signedInUser()) !== null) {
-    redirect({ href: '/notes', locale: await getLocale() });
+    redirect({ href: '/account', locale: await getLocale() });
   }
   const t = await getTranslations('front');
   return (
@@ -44,16 +44,17 @@ export default async function Front() {
         media={<Picture />}
       />
       <Points>
-        <Point icon="notebook-pen" title={t('writeTitle')}>
-          {t('writeText')}
+        <Point icon="users" title={t('matchesTitle')}>
+          {t('matchesText')}
         </Point>
-        <Point icon="search" title={t('findTitle')}>
-          {t('findText')}
+        <Point icon="ticket" title={t('ticketTitle')}>
+          {t('ticketText')}
         </Point>
-        <Point icon="refresh-cw" title={t('liveTitle')}>
-          {t('liveText')}
+        <Point icon="chart-column" title={t('seasonTitle')}>
+          {t('seasonText')}
         </Point>
       </Points>
+      <p className={styles.promise}>{t('noBets')}</p>
     </div>
   );
 }

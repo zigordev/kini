@@ -1,9 +1,8 @@
 import type { Database as AnyDatabase } from '@zigordev/events';
-import { and, asc, eq, getTableColumns, sql } from 'drizzle-orm';
+import { and, eq, getTableColumns, sql } from 'drizzle-orm';
 import type { NodePgDatabase } from 'drizzle-orm/node-postgres';
 import { devices } from '../../db/schema.ts';
 import type { RegisterDevice } from './schemas.ts';
-import type { PushTarget } from './test-push.ts';
 
 export type DeviceRow = typeof devices.$inferSelect;
 export type Database = NodePgDatabase<{ devices: typeof devices }>;
@@ -36,13 +35,6 @@ export function devicesRepository(db: Database) {
         .where(and(eq(devices.id, deviceId), eq(devices.ownerId, ownerId)))
         .returning({ id: devices.id });
       return removed.length > 0;
-    },
-    async targetsOf(ownerId: string): Promise<PushTarget[]> {
-      return db
-        .select({ id: devices.id, platform: devices.platform, token: devices.token })
-        .from(devices)
-        .where(eq(devices.ownerId, ownerId))
-        .orderBy(asc(devices.createdAt), asc(devices.id));
     },
   };
 }

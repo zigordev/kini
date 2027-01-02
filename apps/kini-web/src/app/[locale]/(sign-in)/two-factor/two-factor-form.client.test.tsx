@@ -25,7 +25,7 @@ const t = textsIn(defaultLocale);
 
 describe('the two-factor form', () => {
   it('asks for a code before it sends anything', async () => {
-    await render(<TwoFactorForm next="/notes" />);
+    await render(<TwoFactorForm next="/el-rondo" />);
 
     await userEvent.click(page.getByRole('button', { name: t('twoFactor.submit') }));
 
@@ -35,18 +35,18 @@ describe('the two-factor form', () => {
 
   it('checks the code of the app, trusts the device when asked, and goes on to the next page', async () => {
     auth.twoFactor.verifyTotp.mockResolvedValue({ data: {}, error: null });
-    await render(<TwoFactorForm next="/notes" />);
+    await render(<TwoFactorForm next="/el-rondo" />);
 
     await userEvent.fill(page.getByRole('textbox', { name: t('twoFactor.code') }), '123456');
     await userEvent.click(page.getByRole('checkbox', { name: t('twoFactor.trust', { days: 30 }) }));
     await userEvent.click(page.getByRole('button', { name: t('twoFactor.submit') }));
 
-    await vi.waitFor(() => expect(navigate.go).toHaveBeenCalledWith('/notes'));
+    await vi.waitFor(() => expect(navigate.go).toHaveBeenCalledWith('/el-rondo'));
     expect(auth.twoFactor.verifyTotp).toHaveBeenCalledWith({ code: '123456', trustDevice: true });
   });
 
   it('keeps a phone from writing a backup code with a capital or as another word', async () => {
-    await render(<TwoFactorForm next="/notes" />);
+    await render(<TwoFactorForm next="/el-rondo" />);
 
     const code = page.getByRole('textbox', { name: t('twoFactor.code') });
     await expect.element(code).toHaveAttribute('autocapitalize', 'none');
@@ -58,7 +58,7 @@ describe('the two-factor form', () => {
       data: null,
       error: { code: 'INVALID_BACKUP_CODE' },
     });
-    await render(<TwoFactorForm next="/notes" />);
+    await render(<TwoFactorForm next="/el-rondo" />);
 
     await userEvent.fill(page.getByRole('textbox', { name: t('twoFactor.code') }), 'abcde-fghij');
     await userEvent.click(page.getByRole('button', { name: t('twoFactor.submit') }));

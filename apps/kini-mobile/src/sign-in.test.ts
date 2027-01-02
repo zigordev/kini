@@ -115,8 +115,8 @@ describe('signUp', () => {
   it('asks for the account, with the web page that the link in the email opens', async () => {
     const { client, call } = accountWith(async () => ({ data: { token: null }, error: null }));
 
-    expect(await signUp(client, person, '/es/notes')).toBe('sent');
-    expect(call).toHaveBeenCalledWith({ ...person, callbackURL: '/es/notes' });
+    expect(await signUp(client, person, '/es/el-rondo')).toBe('sent');
+    expect(call).toHaveBeenCalledWith({ ...person, callbackURL: '/es/el-rondo' });
   });
 
   it('names what went wrong, and fails plainly when the API gives no answer in time', async () => {
@@ -125,8 +125,8 @@ describe('signUp', () => {
       throw new RequestTimeoutError(10_000);
     });
 
-    expect(await signUp(tooMany.client, person, '/notes')).toBe('too-many');
-    expect(await signUp(silent.client, person, '/notes')).toBe('failed');
+    expect(await signUp(tooMany.client, person, '/el-rondo')).toBe('too-many');
+    expect(await signUp(silent.client, person, '/el-rondo')).toBe('failed');
   });
 });
 
@@ -178,7 +178,7 @@ describe('signOut', () => {
 
 describe('localPath', () => {
   it('goes back to the screen that asked for sign-in, with the web app’s rule', () => {
-    expect(localPath('/notes')).toBe('/notes');
+    expect(localPath('/el-rondo')).toBe('/el-rondo');
     expect(localPath(undefined)).toBe('/account');
     expect(localPath('//elsewhere.example')).toBe('/');
     expect(localPath('https://elsewhere.example')).toBe('/');
@@ -187,10 +187,10 @@ describe('localPath', () => {
   it('reads an address with the parser that Expo gives the phone, which agrees with a browser', () => {
     vi.stubGlobal('URL', expo('whatwg-url-minimum').URL);
 
-    expect(localPath('/notes?status=open#top')).toBe('/notes?status=open#top');
+    expect(localPath('/el-rondo?round=31#top')).toBe('/el-rondo?round=31#top');
     expect(localPath('/\\elsewhere.example')).toBe('/');
     expect(localPath('/\t/elsewhere.example')).toBe('/');
     expect(localPath('/.//elsewhere.example')).toBe('/');
-    expect(localPath(['/notes', '/account'])).toBe('/');
+    expect(localPath(['/el-rondo', '/account'])).toBe('/');
   });
 });

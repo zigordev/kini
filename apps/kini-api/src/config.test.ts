@@ -7,7 +7,6 @@ import { kafkaOf, readConfig, readMigrateConfig, signInOf } from './config.ts';
 
 const development = parseEnv(readFileSync(new URL('../.env.development', import.meta.url), 'utf8'));
 const database = 'postgresql://kini_api@127.0.0.1:5437/kini_api';
-const digest = 'a'.repeat(64);
 
 function issues(read: () => unknown): string[] {
   try {
@@ -26,19 +25,8 @@ describe('readConfig', () => {
       LOG_LEVEL: 'info',
       OTEL_SERVICE_NAME: 'kini-api',
       DATABASE_URL: database,
-      API_KEYS: [],
       FLAGS_FILE: fileURLToPath(new URL('../flags.json', import.meta.url)),
     });
-  });
-
-  it('reads the API keys as JSON, each with its name, its digest and its scopes', () => {
-    const config = readConfig({
-      OTEL_SERVICE_NAME: 'kini-api',
-      DATABASE_URL: database,
-      API_KEYS: JSON.stringify([{ name: 'kini-web', sha256: digest, scopes: ['notes:read'] }]),
-    });
-
-    expect(config.API_KEYS).toEqual([{ name: 'kini-web', sha256: digest, scopes: ['notes:read'] }]);
   });
 
   it('refuses to start without a name, without a database, or with a port that is none', () => {
@@ -47,21 +35,6 @@ describe('readConfig', () => {
       'DATABASE_URL',
       'PORT',
     ]);
-  });
-
-  it.each([
-    ['text that is not JSON', 'not json'],
-    [
-      'a key with a scope nobody knows',
-      JSON.stringify([{ name: 'a', sha256: digest, scopes: ['all'] }]),
-    ],
-    ['a digest that is no SHA-256', JSON.stringify([{ name: 'a', sha256: 'abc', scopes: [] }])],
-  ])('refuses API keys given as %s, and names the field', (_name, keys) => {
-    expect(
-      issues(() =>
-        readConfig({ OTEL_SERVICE_NAME: 'kini-api', DATABASE_URL: database, API_KEYS: keys })
-      )
-    ).toEqual([expect.stringMatching(/^API_KEYS/)]);
   });
 
   it('refuses a database address that is not PostgreSQL', () => {
@@ -185,7 +158,7 @@ describe('readMigrateConfig', () => {
         OTEL_SERVICE_NAME: 'kini-api-migrate',
         DATABASE_URL: database,
         DATABASE_ADMIN_URL: 'postgresql://postgres@127.0.0.1:5437/postgres',
-        API_KEYS: 'not read here',
+        KAFKA_BROKERS: 'not read here',
       })
     ).toEqual({
       LOG_LEVEL: 'info',

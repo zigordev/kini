@@ -2,7 +2,7 @@
   "name": "kini-api",
   "version": "0.0.0",
   "private": true,
-  "description": "The API of Kini: a Fastify service that answers the health route and says hello",
+  "description": "The API of Kini: a Fastify service with sign-in, and the emails it sends",
   "license": "UNLICENSED",
   "type": "module",
   "engines": {
@@ -32,7 +32,6 @@
     "@zigordev/email": "catalog:",
     "@zigordev/events": "catalog:",
     "@zigordev/flags": "catalog:",
-    "@zigordev/live": "catalog:",
     "@zigordev/notifications-events": "catalog:",
     "@zigordev/otel": "catalog:",
     "drizzle-orm": "catalog:",

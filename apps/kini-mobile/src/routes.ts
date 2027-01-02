@@ -1,7 +1,7 @@
 import { type AddressValue, localPath } from '../../kini-web/src/lib/paths';
 
 export const startScreen = '/';
-export const mainScreen = '/notes';
+export const mainScreen = '/account';
 export const signInScreen = '/sign-in';
 
 const frontScreens = [startScreen, signInScreen, '/sign-up', '/forgot-password', '/two-factor'];

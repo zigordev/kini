@@ -1,8 +1,6 @@
 export {
   codeFields,
   emailFields,
-  noteFields,
-  noteLength,
   passwordLength,
   signInFields,
   signUpFields,

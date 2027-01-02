@@ -4,7 +4,6 @@ import { type Env, loadConfig } from '@zigordev/config';
 import { type KafkaConnection, kafkaSettings } from '@zigordev/events';
 import { flagsSettings } from '@zigordev/flags';
 import * as z from 'zod';
-import { apiKeysSchema } from './plugins/api-keys.ts';
 
 const service = {
   LOG_LEVEL: z.enum(['debug', 'info', 'warn', 'error']).default('info'),
@@ -92,18 +91,6 @@ const schema = z
     FLAGS_FILE: flagsSettings.FLAGS_FILE.default(
       fileURLToPath(new URL('../flags.json', import.meta.url))
     ),
-    API_KEYS: z
-      .string()
-      .default('[]')
-      .transform((text, context) => {
-        try {
-          return JSON.parse(text) as unknown;
-        } catch {
-          context.addIssue({ code: 'custom', message: 'is not JSON' });
-          return z.NEVER;
-        }
-      })
-      .pipe(apiKeysSchema),
   })
   .superRefine(checkSettings);
 

@@ -11,12 +11,6 @@
     "en": "English",
     "es": "Español"
   },
-  "nav": {
-    "label": "Main",
-    "notes": "Notes",
-    "account": "Account",
-    "breadcrumbs": "Breadcrumb"
-  },
   "accountMenu": {
     "label": "Your account, {name}",
     "appearance": "Appearance",
@@ -26,21 +20,23 @@
     "settings": "Account settings"
   },
   "front": {
-    "label": "For everything you must not forget",
-    "title": "Write it down, find it again.",
-    "description": "All your notes in one list. Search them, tick them off, and see every change at once on each device.",
+    "label": "For peñas and groups of friends",
+    "title": "The quiniela, as a team.",
+    "description": "Each member sets the matches they own this round. Kini puts them into one ticket, checks it when the results are in and keeps the season's ranking.",
     "signUp": "Create an account",
     "signIn": "Sign in",
-    "writeTitle": "Write it down",
-    "writeText": "A title is enough. Add the details when you have them.",
-    "findTitle": "Find it again",
-    "findText": "Search the titles, or show only what is still open.",
-    "liveTitle": "The same everywhere",
-    "liveText": "A change on your phone shows on your computer at once.",
-    "pictureLabel": "A list of notes, as an example",
-    "pictureTrain": "Book the train to Bilbao",
-    "pictureCoffee": "Buy coffee",
-    "pictureDentist": "Call the dentist"
+    "matchesTitle": "Matches for everyone",
+    "matchesText": "Each member owns two or three matches a round, and the owners move on, so everyone gets the hard ones in turn.",
+    "ticketTitle": "One ticket, within budget",
+    "ticketText": "Kini keeps the team's doubles and triples within its limit, and shows the bets and the price.",
+    "seasonTitle": "Results, then the season",
+    "seasonText": "An admin types the results. Kini checks the ticket and ranks whose matches go best all season.",
+    "noBets": "Kini sells nothing and takes no bets: your team plays its ticket where it always does.",
+    "pictureLabel": "A team's round in Kini, as an example",
+    "pictureRound": "Round {number}",
+    "pictureSet": "Matches set",
+    "pictureSetOf": "{set} of {all}",
+    "pictureBets": "Bets so far"
   },
   "problems": {
     "wrongCredentials": "The email or the password is wrong.",
@@ -129,23 +125,16 @@
     "deleteFailed": "The request failed."
   },
   "phone": {
-    "pictureBooks": "Return the books",
-    "picturePlants": "Water the plants",
     "signUpSent": "Check your inbox: a link there confirms your address. Then come back here and sign in."
   },
   "push": {
     "title": "Notifications",
-    "channel": "Notes",
+    "channel": "Rounds",
     "turnOn": "Turn on notifications",
     "on": "Notifications are on for this phone.",
     "denied": "Notifications are off in this phone's settings.",
     "unavailable": "This build of the app cannot receive notifications.",
-    "failed": "Notifications could not be turned on. Try again.",
-    "test": "Send a test notification",
-    "testSent": "Sent. It reaches each of your phones within a few seconds.",
-    "testWait": "Wait a minute before the next test.",
-    "testNone": "This phone no longer receives notifications. Turn them on again.",
-    "testFailed": "The test could not be sent. Try again."
+    "failed": "Notifications could not be turned on. Try again."
   },
   "fields": {
     "required": "Fill this in.",
@@ -163,38 +152,5 @@
     "title": "Something went wrong",
     "text": "The page could not load. Try again in a moment.",
     "retry": "Try again"
-  },
-  "notes": {
-    "title": "Your notes",
-    "new": "New note",
-    "searchLabel": "Search the titles",
-    "search": "Search",
-    "filterLabel": "Show",
-    "allNotes": "All",
-    "openNotes": "Open",
-    "doneNotes": "Done",
-    "countAll": "All notes",
-    "countOpen": "Open",
-    "countDone": "Done",
-    "open": "Open",
-    "done": "Done",
-    "markDone": "Done",
-    "emptyTitle": "No notes yet",
-    "emptyText": "Write the first one.",
-    "noMatch": "No note matches",
-    "noMatchText": "Try another search, or show all notes.",
-    "more": "Show more",
-    "loadFailed": "The notes could not load. Try again in a moment.",
-    "newTitle": "New note",
-    "titleLabel": "Title",
-    "bodyLabel": "Text",
-    "save": "Save note",
-    "saved": "Note saved.",
-    "saveFailed": "The note was not saved. Try again.",
-    "delete": "Delete note",
-    "deleteQuestion": "Delete this note for good?",
-    "deleteForGood": "Delete it",
-    "keep": "Keep it",
-    "deleteFailed": "The note was not deleted. Try again."
   }
 }

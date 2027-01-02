@@ -18,7 +18,6 @@ interface ExportedSpan {
 
 interface ExportedMetric {
   readonly name: string;
-  readonly sum?: { readonly dataPoints: readonly { readonly asDouble?: number }[] };
 }
 
 interface Run {
@@ -129,14 +128,12 @@ function metrics(): ExportedMetric[] {
 describe('the API as a process', () => {
   it('starts, answers with its version, and stops cleanly on a SIGTERM', async () => {
     const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api', OTEL_SERVICE_VERSION: '1f3a9c2' }, [
-      '/api/v1/hello',
       '/health',
     ]);
 
     expect(outcome.stderr).toBe('');
     expect(outcome.code).toBe(0);
     expect(outcome.answers).toEqual([
-      { status: 200, body: { message: 'Hello from kini-api' } },
       {
         status: 200,
         body: {
@@ -149,9 +146,8 @@ describe('the API as a process', () => {
     ]);
   }, 30_000);
 
-  it('writes its life and its greeting as JSON lines, with the trace of the request', async () => {
+  it('writes its life as JSON lines, and sends no trace for its health route', async () => {
     const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api', OTEL_SERVICE_VERSION: '1f3a9c2' }, [
-      '/api/v1/hello',
       '/health',
     ]);
 
@@ -160,26 +156,22 @@ describe('the API as a process', () => {
       expect(line).toMatchObject({ service: 'kini-api', release: '1f3a9c2', level: 'info' });
     }
     expect(written[0]?.message).toMatch(/^Server listening at http:/);
-    const events = written.filter((line) => line.event !== undefined);
-    expect(events.map((line) => line.event)).toEqual([
+    expect(written.filter((line) => line.event !== undefined).map((line) => line.event)).toEqual([
       'service.started',
-      'greeting.sent',
       'service.stopping',
     ]);
-    expect(events[1]?.traceId).toMatch(/^[0-9a-f]{32}$/);
-    expect(events[1]?.traceId).toBe(spans()[0]?.traceId);
+    expect(spans()).toEqual([]);
   }, 30_000);
 
   it('sends one span per request, named by its route, and its numbers', async () => {
-    await run({ OTEL_SERVICE_NAME: 'kini-api' }, ['/api/v1/hello', '/health']);
+    const outcome = await run({ OTEL_SERVICE_NAME: 'kini-api' }, ['/api/v1/me', '/health']);
 
-    expect(spans().map((span) => span.name)).toEqual(['GET /api/v1/hello']);
+    expect(outcome.answers.map((answer) => answer.status)).toEqual([401, 200]);
+    expect(spans().map((span) => span.name)).toEqual(['GET /api/v1/me']);
     expect(spans()[0]?.attributes).toContainEqual({
       key: 'http.route',
-      value: { stringValue: '/api/v1/hello' },
+      value: { stringValue: '/api/v1/me' },
     });
-    const greetings = metrics().find((metric) => metric.name === 'kini.greetings');
-    expect(greetings?.sum?.dataPoints.map((point) => point.asDouble)).toEqual([1]);
     expect(metrics().map((metric) => metric.name)).toContain('http.server.request.duration');
   }, 30_000);
 

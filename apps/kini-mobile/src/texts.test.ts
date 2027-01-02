@@ -17,12 +17,6 @@ describe('fieldText', () => {
     expect(fieldText(es, 'required')).toBe(messages.es.fields.required);
   });
 
-  it('gives the longest length of a note’s title and text', () => {
-    expect(fieldText(t, 'title-too-long')).toBe(t('fields.tooLong', { max: 200 }));
-    expect(fieldText(t, 'body-too-long')).toBe(t('fields.tooLong', { max: 10_000 }));
-    expect(fieldText(t, 'title-too-long')).toContain('200');
-  });
-
   it('gives the lengths of a password', () => {
     expect(fieldText(t, 'password-too-short')).toBe(t('fields.tooShort', { min: 15 }));
     expect(fieldText(t, 'password-too-long')).toBe(t('fields.tooLong', { max: 128 }));

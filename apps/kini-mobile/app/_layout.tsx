@@ -5,7 +5,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { IntlProvider, useTranslations } from 'use-intl';
-import { AccountButton } from '../src/account-button.native';
 import { AppBrand } from '../src/brand.native';
 import { deviceLocale } from '../src/locale';
 import { messages } from '../src/messages';
@@ -47,17 +46,14 @@ function Screens() {
         options={{ title: t('forgotPassword.title'), ...withBrand }}
       />
       <Stack.Screen name="two-factor" options={{ title: t('twoFactor.title'), ...withBrand }} />
-      <Stack.Screen name="account" options={{ title: t('account.title') }} />
       <Stack.Screen
-        name="notes/index"
+        name="account"
         options={{
-          title: t('notes.title'),
-          header: () => <TopBar start={<AppBrand />} end={<AccountButton />} />,
+          title: t('account.title'),
+          header: () => <TopBar start={<AppBrand />} />,
           animation,
         }}
       />
-      <Stack.Screen name="notes/new" options={{ title: t('notes.newTitle') }} />
-      <Stack.Screen name="notes/[noteId]" options={{ title: '' }} />
     </Stack>
   );
 }

@@ -37,7 +37,6 @@ const ada = {
   email: `ada@${domain}`,
   password: `journeys-${randomBytes(12).toString('base64url')}`,
 };
-const title = 'Milk from the journey';
 
 let db: pg.Client | undefined;
 let browser: Browser | undefined;
@@ -115,33 +114,36 @@ afterAll(async () => {
 });
 
 describe('the journey', () => {
-  it('signs in, writes a note and signs out, and each page keeps within the speed budget', async () => {
+  it('signs in, sees the account and signs out, and each page keeps within the speed budget', async () => {
     const context = await (browser as Browser).newContext({ locale: defaultLocale });
     await context.addInitScript(watchSpeed);
     const page = await context.newPage();
     const speeds: Record<string, Speed> = {};
     try {
-      await page.goto(new URL('/sign-in?next=/notes', site).href);
+      await page.goto(new URL('/sign-in', site).href);
       await page.getByRole('textbox', { name: t('signIn.email') }).fill(ada.email);
       await page.getByLabel(t('signIn.password')).fill(ada.password);
       speeds['/sign-in'] = await speedOf(page);
       await page.getByRole('button', { name: t('signIn.submit'), exact: true }).click();
-      await page.waitForURL(new URL('/notes', site).href);
+      await page.waitForURL(new URL('/account', site).href);
 
-      await page.getByText(t('notes.emptyTitle')).waitFor();
-      await page.getByRole('link', { name: t('notes.new') }).click();
-      await page.getByRole('textbox', { name: t('notes.titleLabel') }).fill(title);
-      await page.getByRole('button', { name: t('notes.save') }).click();
-      await page.getByRole('heading', { level: 1, name: title }).waitFor();
-      speeds['/notes'] = await speedOf(page);
+      await page.getByRole('heading', { level: 1, name: t('account.title') }).waitFor();
+      await page.getByText(t('account.who', { name: ada.name, email: ada.email })).waitFor();
+      const menu = page.getByRole('button', { name: t('accountMenu.label', { name: ada.name }) });
+      const signOut = page.getByRole('menuitem', { name: t('account.signOut') });
+      await menu.click();
+      await signOut.waitFor();
+      await page.keyboard.press('Escape');
+      await signOut.waitFor({ state: 'hidden' });
+      speeds['/account'] = await speedOf(page);
 
-      await page.getByRole('button', { name: t('accountMenu.label', { name: ada.name }) }).click();
-      await page.getByRole('menuitem', { name: t('account.signOut') }).click();
+      await menu.click();
+      await signOut.click();
       await page.waitForURL(new URL('/', site).href);
       await page.getByRole('heading', { level: 1, name: t('front.title') }).waitFor();
       speeds['/'] = await speedOf(page);
 
-      await page.goto(new URL('/notes', site).href);
+      await page.goto(new URL('/account', site).href);
       expect(new URL(page.url()).pathname).toBe('/sign-in');
     } catch (error) {
       process.stdout.write(`${page.url()} showed:\n${await page.locator('body').ariaSnapshot()}\n`);
@@ -158,6 +160,6 @@ describe('the journey', () => {
       expect.soft(speed.cls, `CLS of ${path}`).toBeLessThanOrEqual(budget.cls);
       expect.soft(speed.inp, `INP of ${path} in ms`).toBeLessThanOrEqual(budget.inp);
     }
-    expect(Object.keys(speeds)).toEqual(['/sign-in', '/notes', '/']);
+    expect(Object.keys(speeds)).toEqual(['/sign-in', '/account', '/']);
   });
 });

@@ -1,4 +1,4 @@
-import { noteLength, passwordLength } from './forms';
+import { passwordLength } from './forms';
 import type { GoogleProblem } from './google';
 import type { Problem } from './sign-in';
 
@@ -31,10 +31,6 @@ export function fieldText(t: Translate, problem: string | undefined): string | u
       return t('fields.tooShort', { min: passwordLength.shortest });
     case 'password-too-long':
       return t('fields.tooLong', { max: passwordLength.longest });
-    case 'title-too-long':
-      return t('fields.tooLong', { max: noteLength.title });
-    case 'body-too-long':
-      return t('fields.tooLong', { max: noteLength.body });
     default:
       return t('fields.invalid');
   }

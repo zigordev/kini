@@ -1,4 +1,3 @@
-import type { Authenticate } from '@zigordev/api';
 import type { AuthEmail, AuthEmailSender } from '@zigordev/auth';
 import {
   accountExists,
@@ -16,30 +15,14 @@ import type { Logger } from '@zigordev/otel';
 import { firstLanguage } from '../product.ts';
 import { recipientOf, requestIdOf } from './emails.ts';
 
-export function anyOf(...ways: readonly Authenticate[]): Authenticate {
-  return async (request) => {
-    for (const way of ways) {
-      const principal = await way(request);
-      if (principal !== undefined) {
-        return principal;
-      }
-    }
-    return undefined;
-  };
-}
-
-export function languageFrom(acceptLanguage: string | null | undefined): Language {
-  const asked = (acceptLanguage ?? '')
+export function languageOf(request: Request | undefined): Language {
+  const asked = (request?.headers.get('accept-language') ?? '')
     .split(',')
     .map((part) => part.split(';')[0]?.trim().split('-')[0]?.toLowerCase() ?? '');
   return (
     asked.find((tag): tag is Language => (languages as readonly string[]).includes(tag)) ??
     firstLanguage
   );
-}
-
-export function languageOf(request: Request | undefined): Language {
-  return languageFrom(request?.headers.get('accept-language'));
 }
 
 export function emailOf(message: AuthEmail, product: EmailProduct): Email {

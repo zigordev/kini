@@ -5,20 +5,16 @@ import { startEvents } from '@zigordev/events';
 import { startFlags } from '@zigordev/flags';
 import type { Logger } from '@zigordev/otel';
 import { type Config, kafkaOf, signInOf } from './config.ts';
-import { devices as devicesTable, notes as notesTable } from './db/schema.ts';
+import { devices as devicesTable } from './db/schema.ts';
 import { account } from './features/account/routes.ts';
 import { forgetDevice } from './features/devices/repository.ts';
 import { devices } from './features/devices/routes.ts';
-import { hello } from './features/hello/routes.ts';
-import { notes } from './features/notes/routes.ts';
-import { apiKeys } from './plugins/api-keys.ts';
-import { serveLive } from './plugins/live.ts';
 import {
   type NotificationTopics,
   notificationOutcomes,
   notificationTopicsOf,
 } from './plugins/notifications.ts';
-import { anyOf, sendAuthEmails } from './plugins/sign-in.ts';
+import { sendAuthEmails } from './plugins/sign-in.ts';
 import { product } from './product.ts';
 
 export interface NotificationsTuning {
@@ -42,21 +38,16 @@ export async function buildApp(options: AppOptions) {
     logger,
     docs: {
       title: `${product.displayName} API`,
-      description: `The API of ${product.displayName}: a greeting, and notes kept in PostgreSQL`,
+      description: `The API of ${product.displayName}`,
       version: '1.0.0',
       tags: [
-        { name: 'hello', description: 'A greeting, to see that the API answers' },
-        { name: 'notes', description: 'Notes to list, read, write and delete' },
         { name: 'account', description: 'The person who is signed in' },
         { name: 'devices', description: 'The phones that receive push messages' },
       ],
     },
-    authenticate: anyOf(apiKeys(config.API_KEYS), (request) => sessions?.(request)),
+    authenticate: (request) => sessions?.(request),
   });
-  const db = addDatabase(app, {
-    url: config.DATABASE_URL,
-    schema: { notes: notesTable, devices: devicesTable },
-  });
+  const db = addDatabase(app, { url: config.DATABASE_URL, schema: { devices: devicesTable } });
   const topics = options.notifications?.topics ?? notificationTopicsOf(service);
   if (signIn !== undefined) {
     const auth = createAuth({
@@ -77,7 +68,6 @@ export async function buildApp(options: AppOptions) {
     });
     sessions = authenticateWith(auth);
     await serveAuth(app, auth);
-    serveLive(app, { url: config.DATABASE_URL, logger });
   }
   const flags = await startFlags({ app: service, file: config.FLAGS_FILE });
   addHealthComponent(app, flags.health);
@@ -96,15 +86,8 @@ export async function buildApp(options: AppOptions) {
     addHealthComponent(app, events.topics);
     app.addHook('onClose', () => events.stop());
   }
-  await app.register(hello, { prefix: '/api/v1', service, flags: flags.client });
-  await app.register(notes, { prefix: '/api/v1/notes', db });
   await app.register(account, { prefix: '/api/v1' });
-  await app.register(devices, {
-    prefix: '/api/v1/devices',
-    db,
-    requestsTopic: topics.requests,
-    product: product.displayName,
-  });
+  await app.register(devices, { prefix: '/api/v1/devices', db });
   await app.ready();
   return app;
 }

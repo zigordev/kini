@@ -3,8 +3,6 @@ import {
   check,
   codeFields,
   emailFields,
-  noteFields,
-  noteLength,
   passwordLength,
   signInFields,
   signUpFields,
@@ -81,24 +79,6 @@ describe('check', () => {
     expect(check(emailFields, { email: 'ada' }).problems).toEqual({ email: 'email' });
     expect(check(emailFields, { email: ' ada@example.com ' }).values).toEqual({
       email: 'ada@example.com',
-    });
-  });
-
-  it('checks a note with the web app’s lengths', () => {
-    expect(check(noteFields, { title: ' ', body: '', done: false }).problems).toEqual({
-      title: 'required',
-    });
-    expect(
-      check(noteFields, {
-        title: 'x'.repeat(noteLength.title + 1),
-        body: 'x'.repeat(noteLength.body + 1),
-        done: false,
-      }).problems
-    ).toEqual({ title: 'title-too-long', body: 'body-too-long' });
-    expect(check(noteFields, { title: 'Milk', body: '', done: true }).values).toEqual({
-      title: 'Milk',
-      body: '',
-      done: true,
     });
   });
 });

@@ -9,7 +9,7 @@ function recorder() {
   const seen: Request[] = [];
   const fetcher = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     seen.push(new Request(input, init));
-    return Response.json({ message: 'Hello' });
+    return Response.json({ name: 'Ada Lovelace' });
   });
   return { fetcher, seen };
 }
@@ -24,7 +24,7 @@ describe('withSession', () => {
     const send = withSession(async () => session, fetcher);
 
     await send(
-      new Request('http://api.test/api/v1/notes', {
+      new Request('http://api.test/api/v1/devices', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
         body: '{"title":"Milk"}',
@@ -40,7 +40,7 @@ describe('withSession', () => {
   it('sends no cookie when the phone keeps no session', async () => {
     const { fetcher, seen } = recorder();
 
-    await withSession(async () => '', fetcher)('http://api.test/api/v1/hello');
+    await withSession(async () => '', fetcher)('http://api.test/api/v1/me');
 
     expect(seen[0]?.headers.has('cookie')).toBe(false);
   });
@@ -48,7 +48,7 @@ describe('withSession', () => {
   it('keeps the phone’s own cookie store out of every request', async () => {
     const { fetcher } = recorder();
 
-    await withSession(async () => session, fetcher)('http://api.test/api/v1/hello');
+    await withSession(async () => session, fetcher)('http://api.test/api/v1/me');
 
     expect(fetcher.mock.calls[0]?.[1]?.credentials).toBe('omit');
   });
@@ -57,7 +57,7 @@ describe('withSession', () => {
     const { fetcher, seen } = recorder();
 
     await withSession(async () => session, fetcher)(
-      new Request('http://api.test/api/v1/hello', { headers: { accept: 'text/plain' } }),
+      new Request('http://api.test/api/v1/me', { headers: { accept: 'text/plain' } }),
       { headers: { accept: 'application/json', 'x-request': 'one' } }
     );
 
@@ -70,7 +70,7 @@ describe('withSession', () => {
     const { fetcher, seen } = recorder();
     vi.stubGlobal('fetch', fetcher);
 
-    await withSession(async () => session)('http://api.test/api/v1/hello');
+    await withSession(async () => session)('http://api.test/api/v1/me');
 
     expect(seen[0]?.headers.get('cookie')).toBe(session);
   });
@@ -79,9 +79,9 @@ describe('withSession', () => {
     const { fetcher, seen } = recorder();
     const api = createApi(withTimeout(withSession(async () => session, fetcher)));
 
-    const { data } = await api.client.GET('/api/v1/hello');
+    const { data } = await api.client.GET('/api/v1/me');
 
-    expect(data).toEqual({ message: 'Hello' });
+    expect(data).toEqual({ name: 'Ada Lovelace' });
     expect(seen[0]?.headers.get('cookie')).toBe(session);
     expect(seen[0]?.signal.aborted).toBe(false);
   });

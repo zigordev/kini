@@ -46,11 +46,11 @@ describe('the page that the reset link opens', () => {
   });
 
   it('keeps the page that a person asked for on the way to a new link', async () => {
-    const address = { error: 'INVALID_TOKEN', next: '/notes?status=open' };
+    const address = { error: 'INVALID_TOKEN', next: '/el-rondo?round=31' };
 
     expect(linksIn(await pageFor(address))).toEqual([
       '/',
-      '/forgot-password?next=%2Fnotes%3Fstatus%3Dopen',
+      '/forgot-password?next=%2Fel-rondo%3Fround%3D31',
     ]);
   });
 });
