@@ -26,6 +26,7 @@ export const codeFields = z.object({ code: filled, trust: z.boolean() });
 export const passkeyFields = z.object({ name: filled });
 export const passwordFields = z.object({ password });
 export const confirmFields = z.object({ code: filled });
+export const teamFields = z.object({ name: filled });
 
 export type SignInValues = z.output<typeof signInFields>;
 export type SignUpValues = z.output<typeof signUpFields>;

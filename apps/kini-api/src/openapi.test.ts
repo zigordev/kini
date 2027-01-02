@@ -17,6 +17,15 @@ describe('the committed OpenAPI file', () => {
       Object.values(path).map((operation) => operation.operationId)
     );
 
-    expect(operations.sort()).toEqual(['getMe', 'registerDevice', 'removeDevice']);
+    expect(operations.sort()).toEqual([
+      'createTeam',
+      'getMe',
+      'getTeam',
+      'listTeamActivities',
+      'listTeamMembers',
+      'listTeams',
+      'registerDevice',
+      'removeDevice',
+    ]);
   });
 });

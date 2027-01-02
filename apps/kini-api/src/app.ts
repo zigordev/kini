@@ -6,9 +6,12 @@ import { startFlags } from '@zigordev/flags';
 import type { Logger } from '@zigordev/otel';
 import { type Config, kafkaOf, signInOf } from './config.ts';
 import { devices as devicesTable } from './db/schema.ts';
+import { deleteAccountOf } from './features/account/deletion.ts';
 import { account } from './features/account/routes.ts';
 import { forgetDevice } from './features/devices/repository.ts';
 import { devices } from './features/devices/routes.ts';
+import { teams } from './features/teams/routes.ts';
+import { serveLive } from './plugins/live.ts';
 import {
   type NotificationTopics,
   notificationOutcomes,
@@ -43,6 +46,7 @@ export async function buildApp(options: AppOptions) {
       tags: [
         { name: 'account', description: 'The person who is signed in' },
         { name: 'devices', description: 'The phones that receive push messages' },
+        { name: 'teams', description: 'The teams of the person who is signed in' },
       ],
     },
     authenticate: (request) => sessions?.(request),
@@ -65,9 +69,15 @@ export async function buildApp(options: AppOptions) {
         product: { ...product, site: signIn.config.AUTH_URL },
         logger,
       }),
+      deleteUserData: async (userId) => {
+        for (const teamId of await deleteAccountOf(db, userId)) {
+          logger.info({ event: 'team.deleted', teamId });
+        }
+      },
     });
     sessions = authenticateWith(auth);
     await serveAuth(app, auth);
+    serveLive(app, { url: config.DATABASE_URL, logger });
   }
   const flags = await startFlags({ app: service, file: config.FLAGS_FILE });
   addHealthComponent(app, flags.health);
@@ -88,6 +98,7 @@ export async function buildApp(options: AppOptions) {
   }
   await app.register(account, { prefix: '/api/v1' });
   await app.register(devices, { prefix: '/api/v1/devices', db });
+  await app.register(teams, { prefix: '/api/v1/teams', db });
   await app.ready();
   return app;
 }

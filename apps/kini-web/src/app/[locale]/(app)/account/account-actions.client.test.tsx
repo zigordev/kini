@@ -114,6 +114,7 @@ describe('the account actions', () => {
       .mockResolvedValueOnce({ data: null, error: { status: 429 } });
     await render(<AccountActions />);
     const remove = page.getByRole('button', { name: t('account.delete') });
+    await expect.element(remove).toHaveAccessibleDescription(t('account.deleteNote'));
 
     await userEvent.click(remove);
     await expect.element(page.getByRole('status')).toHaveTextContent(t('account.deleteAsked'));

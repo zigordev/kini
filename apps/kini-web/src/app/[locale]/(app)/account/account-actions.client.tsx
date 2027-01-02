@@ -152,9 +152,17 @@ export function AccountActions() {
           <Button variant="outline" tone="neutral" onClick={() => signOut(getAuthClient(), go)}>
             {t('signOut')}
           </Button>
-          <Button variant="outline" tone="danger" onClick={askToDelete}>
+          <Button
+            variant="outline"
+            tone="danger"
+            aria-describedby="delete-note"
+            onClick={askToDelete}
+          >
             {t('delete')}
           </Button>
+          <p className={styles.hint} id="delete-note">
+            {t('deleteNote')}
+          </p>
         </div>
       </PageSection>
       {notice === null ? null : <Alert tone={notice.tone}>{notice.text}</Alert>}

@@ -23,6 +23,7 @@
     "label": "For peñas and groups of friends",
     "title": "The quiniela, as a team.",
     "description": "Each member sets the matches they own this round. Kini puts them into one ticket, checks it when the results are in and keeps the season's ranking.",
+    "start": "Start a team",
     "signUp": "Create an account",
     "signIn": "Sign in",
     "matchesTitle": "Matches for everyone",
@@ -37,6 +38,47 @@
     "pictureSet": "Matches set",
     "pictureSetOf": "{set} of {all}",
     "pictureBets": "Bets so far"
+  },
+  "nav": {
+    "label": "Main",
+    "round": "Round",
+    "team": "Team",
+    "stats": "Stats",
+    "account": "Account",
+    "breadcrumbs": "Breadcrumb"
+  },
+  "teams": {
+    "title": "Your teams",
+    "switch": "Switch team",
+    "close": "Close",
+    "make": "Create a team",
+    "members": "{count, plural, one {# member} other {# members}}",
+    "emptyTitle": "No team yet",
+    "emptyText": "Create one for your friends, your family or the people at work."
+  },
+  "teamForm": {
+    "name": "Name of the team",
+    "nameHint": "For example, The Village Lot or Office Friends",
+    "make": "Create the team",
+    "failed": "Nothing was saved. Try again in a moment.",
+    "unknown": "The team may have been created. Look at <link>your teams</link> before you try again.",
+    "tooMany": "You have reached the limit of teams per person."
+  },
+  "team": {
+    "since": "{members} · since {month}",
+    "members": "Members",
+    "you": "{name} (you)",
+    "owner": "Team owner",
+    "admin": "Admin",
+    "member": "Member",
+    "activity": "Activity",
+    "made": "{name} created the team.",
+    "someone": "Someone who has left Kini"
+  },
+  "places": {
+    "emptyTitle": "Nothing here yet",
+    "round": "The round that your team plays will show here, with the matches that each member owns.",
+    "stats": "Your team's hits and the ranking of the season will show here."
   },
   "problems": {
     "wrongCredentials": "The email or the password is wrong.",
@@ -121,6 +163,7 @@
     "leave": "Leave",
     "signOut": "Sign out",
     "delete": "Delete my account",
+    "deleteNote": "The teams with nobody else in them are deleted with your account.",
     "deleteAsked": "Check your inbox: a link there deletes your account.",
     "deleteFailed": "The request failed."
   },

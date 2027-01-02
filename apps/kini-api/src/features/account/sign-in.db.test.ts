@@ -33,7 +33,9 @@ import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '../../app.ts';
 import { readConfig } from '../../config.ts';
+import { activities, teams } from '../../db/schema.ts';
 import type { NotificationTopics } from '../../plugins/notifications.ts';
+import type { Team } from '../teams/schemas.ts';
 
 const appUrl = 'http://kini.localhost';
 const password = 'correct horse battery staple';
@@ -519,6 +521,29 @@ describe('account deletion', () => {
       sql`SELECT count(*)::int AS people FROM users WHERE email = 'barbara@example.com'`
     );
     expect(left.rows).toEqual([{ people: 0 }]);
+  });
+
+  it('takes along each team with nobody else in it, and leaves no name in its activity', async () => {
+    const owner = await signUp('hedy.teams@example.com');
+    const friend = await signUp('grace.teams@example.com');
+    const alone = (await owner.post('/api/v1/teams', { name: 'Alone' })).json() as Team;
+    const shared = (await friend.post('/api/v1/teams', { name: 'Shared' })).json() as Team;
+    await server.app.db
+      .insert(activities)
+      .values({ teamId: shared.id, kind: 'team_made', actorId: await idOf(owner) });
+    await owner.post('/api/auth/delete-user', {});
+
+    await owner.get(linkOf(await requestFor('delete-account', 'hedy.teams@example.com')));
+
+    expect((await owner.get('/api/v1/me')).statusCode).toBe(401);
+    expect(await server.app.db.select({ id: teams.id }).from(teams)).toEqual([{ id: shared.id }]);
+    expect((await friend.get(`/api/v1/teams/${shared.id}/activities`)).json()).toMatchObject({
+      items: [
+        { kind: 'team_made', by: null },
+        { kind: 'team_made', by: 'Ada Lovelace' },
+      ],
+    });
+    expect(logs.find('team.deleted')).toEqual([expect.objectContaining({ teamId: alone.id })]);
   });
 });
 

@@ -17,11 +17,11 @@ async function configFor(requested: string | undefined): Promise<Config> {
 }
 
 describe('the request config', () => {
-  it('gives the language of the address and its messages', async () => {
+  it('gives the language of the address and its messages, on the clock of Spain', async () => {
     const config = await configFor(otherLocale);
 
     expect(config.locale).toBe(otherLocale);
-    expect(config.timeZone).toBe('UTC');
+    expect(config.timeZone).toBe('Europe/Madrid');
     expect(config.messages).toBe(messagesOf(otherLocale));
   });
 

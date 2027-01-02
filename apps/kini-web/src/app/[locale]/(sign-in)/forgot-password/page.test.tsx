@@ -33,6 +33,6 @@ describe('the page for a forgotten password', () => {
       '/',
       '/sign-in?next=%2Fel-rondo%3Fround%3D31',
     ]);
-    expect(linksIn(await pageFor('//evil.example'))).toEqual(['/', '/sign-in?next=%2F']);
+    expect(linksIn(await pageFor('//evil.example'))).toEqual(['/', '/sign-in']);
   });
 });

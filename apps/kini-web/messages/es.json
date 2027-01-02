@@ -23,6 +23,7 @@
     "label": "Para peñas y grupos de amigos",
     "title": "La quiniela, en peña.",
     "description": "Cada uno pone los partidos que le tocan esta jornada. Kini los junta en un boleto, lo revisa con los resultados y lleva la clasificación de la temporada.",
+    "start": "Crear una peña",
     "signUp": "Crear una cuenta",
     "signIn": "Entrar",
     "matchesTitle": "Partidos para todos",
@@ -37,6 +38,47 @@
     "pictureSet": "Partidos puestos",
     "pictureSetOf": "{set} de {all}",
     "pictureBets": "Apuestas por ahora"
+  },
+  "nav": {
+    "label": "Principal",
+    "round": "Jornada",
+    "team": "Peña",
+    "stats": "Estadísticas",
+    "account": "Cuenta",
+    "breadcrumbs": "Ruta de navegación"
+  },
+  "teams": {
+    "title": "Tus peñas",
+    "switch": "Cambiar de peña",
+    "close": "Cerrar",
+    "make": "Crear una peña",
+    "members": "{count, plural, one {# miembro} other {# miembros}}",
+    "emptyTitle": "Aún no tienes peñas",
+    "emptyText": "Crea una para tus amigos, tu familia o la gente del trabajo."
+  },
+  "teamForm": {
+    "name": "Nombre de la peña",
+    "nameHint": "Por ejemplo, Peña El Rondo o Los del pueblo",
+    "make": "Crear la peña",
+    "failed": "No se ha guardado nada. Vuelve a intentarlo en un momento.",
+    "unknown": "Puede que la peña se haya creado. Mira en <link>tus peñas</link> antes de volver a intentarlo.",
+    "tooMany": "Has llegado al límite de peñas por persona."
+  },
+  "team": {
+    "since": "{members} · desde {month}",
+    "members": "Miembros",
+    "you": "{name} (tú)",
+    "owner": "Responsable",
+    "admin": "Admin",
+    "member": "Miembro",
+    "activity": "Actividad",
+    "made": "{name} creó la peña.",
+    "someone": "Alguien que ya no está en Kini"
+  },
+  "places": {
+    "emptyTitle": "Aún no hay nada aquí",
+    "round": "Aquí saldrá la jornada que juega la peña, con los partidos que le tocan a cada uno.",
+    "stats": "Aquí saldrán los aciertos de la peña y la clasificación de la temporada."
   },
   "problems": {
     "wrongCredentials": "El correo o la contraseña no son correctos.",
@@ -121,6 +163,7 @@
     "leave": "Salir",
     "signOut": "Cerrar la sesión",
     "delete": "Borrar mi cuenta",
+    "deleteNote": "Con tu cuenta se borran las peñas en las que no hay nadie más.",
     "deleteAsked": "Revisa tu bandeja de entrada: un enlace borra tu cuenta.",
     "deleteFailed": "La petición ha fallado."
   },
