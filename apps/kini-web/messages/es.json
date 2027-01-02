@@ -30,7 +30,7 @@
     "ticketTitle": "Un boleto, dentro del presupuesto",
     "ticketText": "Kini mantiene los dobles y triples dentro del límite de la peña, y enseña las apuestas y el precio.",
     "seasonTitle": "Resultados y temporada",
-    "seasonText": "Un admin escribe los resultados. Kini revisa el boleto y clasifica a quién le salen mejor sus partidos en la temporada.",
+    "seasonText": "Un admin escribe los resultados. Kini revisa el boleto y muestra a quién le salen mejor sus partidos en la temporada.",
     "noBets": "Kini no vende nada ni acepta apuestas: la peña juega su boleto donde siempre.",
     "pictureLabel": "Una jornada de una peña en Kini, como ejemplo",
     "pictureRound": "Jornada {number}",
