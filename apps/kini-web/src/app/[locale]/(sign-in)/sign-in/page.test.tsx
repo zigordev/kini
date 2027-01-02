@@ -171,9 +171,9 @@ describe('the sign-up and two-factor pages', () => {
       )?.[1];
 
     expect(await linkFor('/el-rondo?round=31')).toBe('/sign-in?next=%2Fel-rondo%3Fround%3D31');
-    expect(await linkFor('//evil.example')).toBe('/sign-in?next=%2F');
-    expect(await linkFor('/\\evil.example')).toBe('/sign-in?next=%2F');
-    expect(await linkFor(['/el-rondo', '/account'])).toBe('/sign-in?next=%2F');
+    expect(await linkFor('//evil.example')).toBe('/sign-in');
+    expect(await linkFor('/\\evil.example')).toBe('/sign-in');
+    expect(await linkFor(['/el-rondo', '/account'])).toBe('/sign-in');
   });
 
   it('take a code from the authenticator app or a backup code, and can trust the device', async () => {

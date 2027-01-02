@@ -30,3 +30,15 @@
 .address {
   overflow-wrap: anywhere;
 }
+
+.link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: var(--ds-font-underline-thickness);
+  text-underline-offset: var(--ds-font-underline-offset);
+}
+
+.hint {
+  color: var(--ds-color-fg-muted);
+  font-size: var(--ds-font-size-sm);
+}

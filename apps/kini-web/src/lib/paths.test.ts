@@ -14,8 +14,8 @@ describe('localPath', () => {
     expect(localPath(value)).toBe(page);
   });
 
-  it.each([[undefined], ['']])('opens the account page when %j asks for no page', (value) => {
-    expect(localPath(value)).toBe('/account');
+  it.each([[undefined], ['']])('opens the start page when %j asks for no page', (value) => {
+    expect(localPath(value)).toBe('/');
   });
 
   it.each([
@@ -52,8 +52,8 @@ describe('withNext', () => {
     expect(withNext('/sign-up', '/el-rondo?round=31')).toBe(
       '/sign-up?next=%2Fel-rondo%3Fround%3D31'
     );
-    expect(withNext('/sign-up', '/')).toBe('/sign-up?next=%2F');
-    expect(withNext('/sign-up', '/account')).toBe('/sign-up');
+    expect(withNext('/sign-up', '/account')).toBe('/sign-up?next=%2Faccount');
+    expect(withNext('/sign-up', '/')).toBe('/sign-up');
   });
 
   it('gives back the same page when the next address is read', () => {

@@ -1,15 +1,27 @@
 import { LinkButton } from '@zigordev/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { Link } from '../../lib/link.ts';
+import styles from './bar.module.css';
 import { Languages } from './language-selector.client.tsx';
 import { Logo } from './logo.tsx';
 
-export function HomeLink() {
+export interface HomeLinkProps {
+  readonly href?: string;
+  readonly short?: boolean;
+}
+
+export function HomeLink({ href = '/', short = false }: HomeLinkProps) {
   const t = useTranslations('app');
   return (
-    <LinkButton render={<Link href="/" />} variant="ghost" tone="neutral" aria-label={t('home')}>
+    <LinkButton
+      className={styles.home}
+      render={<Link href={href} />}
+      variant="ghost"
+      tone="neutral"
+      aria-label={t('home')}
+    >
       <Logo size={24} />
-      {t('name')}
+      {short ? <span className={styles.notOnPhones}>{t('name')}</span> : t('name')}
     </LinkButton>
   );
 }

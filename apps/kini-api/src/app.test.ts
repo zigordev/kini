@@ -50,7 +50,6 @@ describe("the template's examples, which Kini leaves out", () => {
     ['GET', '/api/v1/hello'],
     ['GET', '/api/v1/notes'],
     ['POST', '/api/v1/devices/test-push'],
-    ['GET', '/api/v1/live'],
   ] as const)('%s %s answers 404', async (method, url) => {
     const response = await app.inject({ method, url });
 
@@ -67,15 +66,18 @@ describe('a path that no route matches', () => {
 });
 
 describe('sign-in, while its settings are absent', () => {
-  it('serves no sign-in routes, and the account route answers 401', async () => {
+  it('serves no sign-in routes and no stream, and the other routes answer 401', async () => {
     const signIn = await app.inject({
       method: 'POST',
       url: '/api/auth/sign-in/email',
       payload: {},
     });
-    const me = await app.inject({ method: 'GET', url: '/api/v1/me' });
+    const stream = await app.inject({ method: 'GET', url: '/api/v1/live' });
 
     expect(signIn.statusCode).toBe(404);
-    expect(me.statusCode).toBe(401);
+    expect(stream.statusCode).toBe(404);
+    for (const url of ['/api/v1/me', '/api/v1/teams']) {
+      expect((await app.inject({ method: 'GET', url })).statusCode).toBe(401);
+    }
   });
 });

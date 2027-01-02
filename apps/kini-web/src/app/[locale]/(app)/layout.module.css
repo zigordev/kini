@@ -1,3 +1,13 @@
+.bar > :last-child {
+  flex: none;
+}
+
+@media (width >= 17.5rem) {
+  .bar {
+    flex-wrap: nowrap;
+  }
+}
+
 .page {
   display: flex;
   flex-direction: column;
@@ -9,8 +19,24 @@
   padding-inline: var(--ds-space-4);
 }
 
+.page:has(> .columns) {
+  max-inline-size: var(--ds-size-container-lg);
+}
+
 .page p {
   margin: 0;
+}
+
+.columns {
+  display: grid;
+  gap: var(--ds-space-6);
+  align-items: start;
+}
+
+@media (width >= 56.25rem) {
+  .columns {
+    grid-template-columns: minmax(0, 1fr) var(--ds-size-column-lg);
+  }
 }
 
 .actions {

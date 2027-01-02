@@ -50,6 +50,13 @@
       "when": 1798895436968,
       "tag": "0006_drop_notes",
       "breakpoints": false
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1798903703277,
+      "tag": "0007_add_teams_with_members_and_activities",
+      "breakpoints": false
     }
   ]
 }

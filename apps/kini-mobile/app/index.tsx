@@ -8,7 +8,7 @@ import { Screen } from '../src/screen.native';
 import { useSessionView } from '../src/session-view.native';
 
 export default function Start() {
-  const t = useTranslations('front');
+  const t = useTranslations();
   const view = useSessionView();
 
   if (view === 'signed-in') {
@@ -21,12 +21,12 @@ export default function Start() {
     <StartFrame
       logo={<AppBrand />}
       media={<Picture />}
-      title={t('title')}
-      description={t('description')}
+      title={t('front.title')}
+      description={t('front.description')}
       actions={
         <>
           <Button size="lg" onPress={() => router.push('/sign-up')} testID="start-sign-up">
-            {t('signUp')}
+            {t('front.signUp')}
           </Button>
           <Button
             size="lg"
@@ -35,7 +35,7 @@ export default function Start() {
             onPress={() => router.push('/sign-in')}
             testID="start-sign-in"
           >
-            {t('signIn')}
+            {t('front.signIn')}
           </Button>
         </>
       }

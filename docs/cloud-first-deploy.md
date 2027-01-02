@@ -15,7 +15,7 @@ flowchart LR
 
 | Job     | What it does                                                                                                                                                           |
 | ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| check   | toolkit's pipeline: `pnpm check`, the title, the dependencies, the code scan, the browser tests, the journey, and the contract on both built images                    |
+| check   | toolkit's pipeline: `pnpm check`, the title, the dependencies, the code scan, the browser tests, the journeys, and the contract on both built images                   |
 | Publish | Builds `ghcr.io/zigordev/kini-api` and `ghcr.io/zigordev/kini-web` for arm64 under the commit, and records how each was built                                          |
 | Deploy  | Verifies both records, asks the host through AWS Systems Manager to run the commit, waits for `version` to be the commit from outside, and rolls back when it never is |
 

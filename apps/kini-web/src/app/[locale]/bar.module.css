@@ -1,0 +1,9 @@
+.home {
+  flex: none;
+}
+
+@media (width < 37.5rem) {
+  .notOnPhones {
+    display: none;
+  }
+}

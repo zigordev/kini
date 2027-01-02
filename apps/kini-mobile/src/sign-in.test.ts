@@ -179,7 +179,7 @@ describe('signOut', () => {
 describe('localPath', () => {
   it('goes back to the screen that asked for sign-in, with the web app’s rule', () => {
     expect(localPath('/el-rondo')).toBe('/el-rondo');
-    expect(localPath(undefined)).toBe('/account');
+    expect(localPath(undefined)).toBe('/');
     expect(localPath('//elsewhere.example')).toBe('/');
     expect(localPath('https://elsewhere.example')).toBe('/');
   });
