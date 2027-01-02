@@ -18,7 +18,6 @@ services:
       OTEL_SERVICE_VERSION: ${VERSION:-local}
       OTEL_EXPORTER_OTLP_ENDPOINT: http://alloy:4318
       DATABASE_URL: postgresql://kini_api:${KINI_API_DATABASE_PASSWORD:-}@kini-postgres:5432/kini_api
-      API_KEYS: ${KINI_API_KEYS:-}
       KAFKA_BROKERS: kafka:9092
       KAFKA_USERNAME: kini-api
       KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}

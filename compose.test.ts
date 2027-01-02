@@ -415,12 +415,7 @@ describe('the secrets of production', () => {
     const example = parseEnv(readFileSync(`${folder}.env.production.example`, 'utf8'));
 
     expect(new Set(Object.keys(example))).toEqual(
-      new Set([
-        'KAFKA_PASSWORD',
-        'POSTGRES_PASSWORD',
-        'KINI_API_DATABASE_PASSWORD',
-        'KINI_API_KEYS',
-      ])
+      new Set(['KAFKA_PASSWORD', 'POSTGRES_PASSWORD', 'KINI_API_DATABASE_PASSWORD'])
     );
     expect(Object.values(example).every((value) => value === '')).toBe(true);
   });
